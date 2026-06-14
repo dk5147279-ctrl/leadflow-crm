@@ -1,0 +1,3626 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>LeadFlow CRM - Interactive Client Lead Management System (Demo)</title>
+  <!-- Favicon -->
+  <link rel="icon" type="image/svg+xml"
+    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%25234f46e5' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2'/%3E%3Ccircle cx='9' cy='7' r='4'/%3E%3Cpath d='M22 21v-2a4 4 0 0 0-3-3.87'/%3E%3Cpath d='M16 3.13a4 4 0 0 1 0 7.75'/%3E%3C/svg%3E" />
+
+  <!-- Font Styles -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet">
+
+  <!-- Custom Stylesheet link -->
+  <link rel="stylesheet" href="src/index.css">
+
+  <!-- Core React & Babel CDN Libraries -->
+  <script src="https://unpkg.com/react@18/umd/react.development.js" crossorigin></script>
+  <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js" crossorigin></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+</head>
+
+<body>
+
+  <div id="root"></div>
+
+  <!-- JSX script block compiled dynamically inside the browser -->
+  <script type="text/babel">
+    const { useState, useEffect, useMemo, useCallback } = React;
+
+    // ==========================================
+    // 1. SAMPLE DATABASE SEED DATA
+    // ==========================================
+    const sampleLeads = [
+      {
+        id: "LF-1001",
+        name: "Eleanor Vance",
+        email: "eleanor.v@nexustech.io",
+        phone: "+1 (555) 234-5678",
+        company: "Nexus Technology",
+        status: "converted",
+        notes: "High intent client interested in our enterprise subscription package. Signed the SLA contract today.",
+        createdDate: "2026-02-10",
+        lastUpdated: "2026-06-02 14:30:00",
+        history: [
+          { status: "new", date: "2026-02-10 09:00:00", note: "Lead captured from Web Form." },
+          { status: "contacted", date: "2026-02-12 11:15:00", note: "Introductory phone call completed. Shared product demo deck." },
+          { status: "followup", date: "2026-03-01 15:45:00", note: "Client requested custom pricing layout." },
+          { status: "qualified", date: "2026-04-14 10:00:00", note: "Qualified after budget alignment and stakeholder demo." },
+          { status: "converted", date: "2026-06-02 14:30:00", note: "Deal closed! Invoice generated." }
+        ]
+      },
+      {
+        id: "LF-1002",
+        name: "Marcus Aurelius",
+        email: "marcus.a@stoicenterprises.com",
+        phone: "+1 (555) 987-6543",
+        company: "Stoic Enterprises",
+        status: "new",
+        notes: "Inbound request regarding custom integrations. Needs a callback regarding API capabilities.",
+        createdDate: "2026-06-04",
+        lastUpdated: "2026-06-04 10:15:00",
+        history: [
+          { status: "new", date: "2026-06-04 10:15:00", note: "Lead registered from API integration questionnaire." }
+        ]
+      },
+      {
+        id: "LF-1003",
+        name: "Sarah Jenkins",
+        email: "sjenkins@apexsystems.net",
+        phone: "+1 (555) 345-6789",
+        company: "Apex Systems",
+        status: "contacted",
+        notes: "Emailed regarding platform pricing. Sent initial brochures. Awaiting feedback.",
+        createdDate: "2026-05-15",
+        lastUpdated: "2026-05-18 16:20:00",
+        history: [
+          { status: "new", date: "2026-05-15 14:00:00", note: "Imported via marketing list." },
+          { status: "contacted", date: "2026-05-18 16:20:00", note: "Follow-up email sent with standard pricing guidelines." }
+        ]
+      },
+      {
+        id: "LF-1004",
+        name: "David Chen",
+        email: "dchen@innovatedesign.com",
+        phone: "+1 (555) 456-7890",
+        company: "Innovate Design Corp",
+        status: "followup",
+        notes: "Scheduling technical review meeting next Tuesday. User has requested security audit reports.",
+        createdDate: "2026-04-20",
+        lastUpdated: "2026-05-22 09:30:00",
+        history: [
+          { status: "new", date: "2026-04-20 08:30:00", note: "Lead captured from organic LinkedIn signup." },
+          { status: "contacted", date: "2026-04-22 13:00:00", note: "Call completed. Discussed design workflows." },
+          { status: "followup", date: "2026-05-22 09:30:00", note: "Sent security certifications. Scheduled deep dive session." }
+        ]
+      },
+      {
+        id: "LF-1005",
+        name: "Amanda Ross",
+        email: "aross@vanguardretail.org",
+        phone: "+1 (555) 567-8901",
+        company: "Vanguard Retail Group",
+        status: "qualified",
+        notes: "Confirmed budget of $50k/year. Decision maker validated. Arranging final procurement session.",
+        createdDate: "2026-03-05",
+        lastUpdated: "2026-05-30 11:00:00",
+        history: [
+          { status: "new", date: "2026-03-05 10:00:00", note: "Captured from SaaS directory listing." },
+          { status: "contacted", date: "2026-03-08 15:00:00", note: "Quick pitch call. High interest in analytics capabilities." },
+          { status: "followup", date: "2026-04-12 16:30:00", note: "Conducted live platform demonstration." },
+          { status: "qualified", date: "2026-05-30 11:00:00", note: "Budget and timeline approved by CFO." }
+        ]
+      },
+      {
+        id: "LF-1006",
+        name: "Robert Kowalski",
+        email: "rkowalski@synergylogistics.pl",
+        phone: "+48 22 123 45 67",
+        company: "Synergy Logistics",
+        status: "lost",
+        notes: "Chose competitor due to native warehouse localization features. Re-evaluate in 12 months.",
+        createdDate: "2026-01-18",
+        lastUpdated: "2026-04-05 17:00:00",
+        history: [
+          { status: "new", date: "2026-01-18 11:30:00", note: "Captured via referral." },
+          { status: "contacted", date: "2026-01-20 10:00:00", note: "Initial call done." },
+          { status: "followup", date: "2026-02-15 14:00:00", note: "Product demo completed." },
+          { status: "lost", date: "2026-04-05 17:00:00", note: "Declined proposal. Signed contract with local ERP competitor." }
+        ]
+      },
+      {
+        id: "LF-1007",
+        name: "Elena Rostova",
+        email: "e.rostova@aurorafintech.ru",
+        phone: "+7 495 765-4321",
+        company: "Aurora Fintech",
+        status: "converted",
+        notes: "Signed 2-year contract. Initial user provisioning complete.",
+        createdDate: "2026-03-12",
+        lastUpdated: "2026-05-20 10:00:00",
+        history: [
+          { status: "new", date: "2026-03-12 09:00:00", note: "Captured via SEO search page." },
+          { status: "contacted", date: "2026-03-15 11:00:00", note: "Sent tailored pricing plans for financial sector." },
+          { status: "qualified", date: "2026-04-20 14:00:00", note: "Legal approved custom terms." },
+          { status: "converted", date: "2026-05-20 10:00:00", note: "Signed agreement and sent deposit." }
+        ]
+      },
+      {
+        id: "LF-1008",
+        name: "Thomas Wright",
+        email: "twright@quantumcomputations.co.uk",
+        phone: "+44 20 7946 0958",
+        company: "Quantum Computations Ltd",
+        status: "new",
+        notes: "Requires massive scale data calculations. Needs specialized cloud server configs.",
+        createdDate: "2026-06-03",
+        lastUpdated: "2026-06-03 14:22:00",
+        history: [
+          { status: "new", date: "2026-06-03 14:22:00", note: "Form submission detailing custom database needs." }
+        ]
+      },
+      {
+        id: "LF-1009",
+        name: "Diana Prince",
+        email: "diana.prince@themyscira.org",
+        phone: "+1 (555) 777-8888",
+        company: "Themyscira Antiques",
+        status: "followup",
+        notes: "Requested a demo on our inventory tracking feature. Follow up on Monday.",
+        createdDate: "2026-05-02",
+        lastUpdated: "2026-05-28 11:30:00",
+        history: [
+          { status: "new", date: "2026-05-02 10:00:00", note: "Marketing webinar attendee." },
+          { status: "contacted", date: "2026-05-05 14:30:00", note: "Shared webinar summaries and product sheets." },
+          { status: "followup", date: "2026-05-28 11:30:00", note: "Scheduled inventory plugin deep dive." }
+        ]
+      },
+      {
+        id: "LF-1010",
+        name: "James Howlett",
+        email: "logan@weaponx.ca",
+        phone: "+1 (555) 293-1974",
+        company: "WeaponX Heavy Industries",
+        status: "contacted",
+        notes: "Rough client but has severe demand for metal fabrication tracking tools. Keep conversations short.",
+        createdDate: "2026-04-12",
+        lastUpdated: "2026-04-20 15:40:00",
+        history: [
+          { status: "new", date: "2026-04-12 16:00:00", note: "Lead created via cold call outreach." },
+          { status: "contacted", date: "2026-04-20 15:40:00", note: "Completed call. Demanded catalog and pricing sheet." }
+        ]
+      },
+      {
+        id: "LF-1011",
+        name: "Clara Oswald",
+        email: "clara.o@timetravel.edu",
+        phone: "+44 1632 960032",
+        company: "London Institute of Sciences",
+        status: "converted",
+        notes: "Department bought 50 user seats for university tracking workflows.",
+        createdDate: "2026-01-25",
+        lastUpdated: "2026-03-10 09:15:00",
+        history: [
+          { status: "new", date: "2026-01-25 09:00:00", note: "Self sign up on standard tier." },
+          { status: "contacted", date: "2026-02-02 11:00:00", note: "Offered university discounts for volume buy." },
+          { status: "qualified", date: "2026-02-20 15:30:00", note: "Purchase order cleared by University treasury." },
+          { status: "converted", date: "2026-03-10 09:15:00", note: "Onboarding complete. Setup customer success schedule." }
+        ]
+      },
+      {
+        id: "LF-1012",
+        name: "Arthur Dent",
+        email: "adent@galaxyguide.com",
+        phone: "+44 7700 900077",
+        company: "Guide Publishing House",
+        status: "followup",
+        notes: "Interested in cloud backup system. Often seems confused during phone calls.",
+        createdDate: "2026-05-10",
+        lastUpdated: "2026-06-01 10:45:00",
+        history: [
+          { status: "new", date: "2026-05-10 14:00:00", note: "Form signup from online article." },
+          { status: "contacted", date: "2026-05-12 12:00:00", note: "Brief check-in call completed. Sent starter instructions." },
+          { status: "followup", date: "2026-06-01 10:45:00", note: "Checking back on setup progress. Provided technical documentation links." }
+        ]
+      },
+      {
+        id: "LF-1013",
+        name: "Selina Kyle",
+        email: "selina@gothamarts.org",
+        phone: "+1 (555) 912-3456",
+        company: "Gotham Art Gallery",
+        status: "lost",
+        notes: "Client decided to build a custom solution in-house. Closed files.",
+        createdDate: "2026-02-15",
+        lastUpdated: "2026-03-20 17:00:00",
+        history: [
+          { status: "new", date: "2026-02-15 13:00:00", note: "Inbound quote request." },
+          { status: "contacted", date: "2026-02-18 10:00:00", note: "Shared full system architecture document." },
+          { status: "lost", date: "2026-03-20 17:00:00", note: "In-house developer completed a custom build instead. Lead closed." }
+        ]
+      },
+      {
+        id: "LF-1014",
+        name: "Bruce Banner",
+        email: "bbanner@gammaenergy.org",
+        phone: "+1 (555) 888-9999",
+        company: "Gamma Labs Inc",
+        status: "qualified",
+        notes: "Very interested in high-security dashboard configs. Extremely responsive emails.",
+        createdDate: "2026-04-02",
+        lastUpdated: "2026-05-25 15:30:00",
+        history: [
+          { status: "new", date: "2026-04-02 11:00:00", note: "Direct referral from Tony Stark." },
+          { status: "contacted", date: "2026-04-05 13:00:00", note: "Sent secure server specifications doc." },
+          { status: "followup", date: "2026-04-28 10:00:00", note: "Client confirmed custom private cloud capability meets needs." },
+          { status: "qualified", date: "2026-05-25 15:30:00", note: "Enterprise server architecture audit cleared." }
+        ]
+      },
+      {
+        id: "LF-1015",
+        name: "Natasha Romanoff",
+        email: "blackwidow@shield.gov",
+        phone: "+1 (555) 007-0007",
+        company: "S.H.I.E.L.D.",
+        status: "new",
+        notes: "Security clearance request initiated. Needs secure end-to-end encryption features.",
+        createdDate: "2026-06-02",
+        lastUpdated: "2026-06-02 08:00:00",
+        history: [
+          { status: "new", date: "2026-06-02 08:00:00", note: "Government lead profile created." }
+        ]
+      },
+      {
+        id: "LF-1016",
+        name: "Peter Parker",
+        email: "pparker@dailybugle.net",
+        phone: "+1 (555) 123-9876",
+        company: "Daily Bugle Media",
+        status: "contacted",
+        notes: "Inquired about freelance user plans. Limited budget but highly active content creator.",
+        createdDate: "2026-05-20",
+        lastUpdated: "2026-05-24 10:30:00",
+        history: [
+          { status: "new", date: "2026-05-20 15:00:00", note: "Captured via student blog link." },
+          { status: "contacted", date: "2026-05-24 10:30:00", note: "Called regarding the professional portfolio tier." }
+        ]
+      },
+      {
+        id: "LF-1017",
+        name: "Tony Stark",
+        email: "tony@starkindustries.com",
+        phone: "+1 (555) 300-3000",
+        company: "Stark Industries",
+        status: "converted",
+        notes: "Closed 500-seat deal for R&D division dashboard tooling. Dynamic invoicing setup completed.",
+        createdDate: "2026-01-05",
+        lastUpdated: "2026-03-01 16:00:00",
+        history: [
+          { status: "new", date: "2026-01-05 10:00:00", note: "Created by executive account manager." },
+          { status: "contacted", date: "2026-01-10 14:00:00", note: "Demo presented to executive board." },
+          { status: "qualified", date: "2026-02-12 11:00:00", note: "Security audits and corporate procurement clearance." },
+          { status: "converted", date: "2026-03-01 16:00:00", note: "Signed and deployed custom private server instance." }
+        ]
+      },
+      {
+        id: "LF-1018",
+        name: "Carol Danvers",
+        email: "cdanvers@starforce.mil",
+        phone: "+1 (555) 999-0000",
+        company: "Starforce Operations",
+        status: "followup",
+        notes: "Requires deep space bandwidth syncing support. Needs technical call with satellite systems team.",
+        createdDate: "2026-04-18",
+        lastUpdated: "2026-05-15 13:45:00",
+        history: [
+          { status: "new", date: "2026-04-18 12:00:00", note: "Lead created via defense contact database." },
+          { status: "contacted", date: "2026-04-20 14:00:00", note: "Initial system specifications call." },
+          { status: "followup", date: "2026-05-15 13:45:00", note: "Awaiting approval on defense satellite network bridge setup." }
+        ]
+      },
+      {
+        id: "LF-1019",
+        name: "Stephen Strange",
+        email: "s.strange@kamartaj.org",
+        phone: "+1 (555) 111-2222",
+        company: "Kamar-Taj Library Services",
+        status: "new",
+        notes: "Interested in sorting metadata of ancient manuscripts. Has unique indexing requests.",
+        createdDate: "2026-06-01",
+        lastUpdated: "2026-06-01 16:15:00",
+        history: [
+          { status: "new", date: "2026-06-01 16:15:00", note: "Self-sign up from educational landing page." }
+        ]
+      },
+      {
+        id: "LF-1020",
+        name: "Wanda Maximoff",
+        email: "wanda@westview.org",
+        phone: "+1 (555) 222-3333",
+        company: "Westview Realty",
+        status: "contacted",
+        notes: "Inbound request regarding CRM templates for property listings. Called to clarify customization limits.",
+        createdDate: "2026-05-28",
+        lastUpdated: "2026-05-30 09:20:00",
+        history: [
+          { status: "new", date: "2026-05-28 10:30:00", note: "Lead captured from Real Estate search portal." },
+          { status: "contacted", date: "2026-05-30 09:20:00", note: "Follow-up phone call completed. Shared Real Estate custom blueprints." }
+        ]
+      },
+      {
+        id: "LF-1021",
+        name: "Clark Kent",
+        email: "ckent@metropolisdaily.com",
+        phone: "+1 (555) 789-0123",
+        company: "Metropolis Daily Planet",
+        status: "new",
+        notes: "Reporter interested in team licensing for investigative journalism desk.",
+        createdDate: "2026-06-05",
+        lastUpdated: "2026-06-05 09:12:00",
+        history: [
+          { status: "new", date: "2026-06-05 09:12:00", note: "Lead captured from organic query." }
+        ]
+      },
+      {
+        id: "LF-1022",
+        name: "Bruce Wayne",
+        email: "bwayne@waynecorp.com",
+        phone: "+1 (555) 321-0987",
+        company: "Wayne Enterprises",
+        status: "converted",
+        notes: "Enterprise integration for security and intelligence operations. Signed 5-year SLA.",
+        createdDate: "2026-02-14",
+        lastUpdated: "2026-03-20 14:00:00",
+        history: [
+          { status: "new", date: "2026-02-14 09:00:00", note: "Lead created via board level referral." },
+          { status: "contacted", date: "2026-02-18 10:30:00", note: "Executive briefing meeting completed." },
+          { status: "qualified", date: "2026-02-28 16:00:00", note: "Security audits passed. Budget of $2M approved." },
+          { status: "converted", date: "2026-03-20 14:00:00", note: "Contract signed by CFO." }
+        ]
+      },
+      {
+        id: "LF-1023",
+        name: "Barry Allen",
+        email: "ballen@ccpd.gov",
+        phone: "+1 (555) 901-2345",
+        company: "Central Forensic Labs",
+        status: "followup",
+        notes: "Requires extremely fast database search APIs. Follow up on tech integration sheet.",
+        createdDate: "2026-05-18",
+        lastUpdated: "2026-06-01 11:30:00",
+        history: [
+          { status: "new", date: "2026-05-18 10:15:00", note: "Inbound inquiry on response times." },
+          { status: "contacted", date: "2026-05-20 14:00:00", note: "Completed call with lab directors." },
+          { status: "followup", date: "2026-06-01 11:30:00", note: "Sent API benchmarking reports." }
+        ]
+      },
+      {
+        id: "LF-1024",
+        name: "Hal Jordan",
+        email: "hjordan@ferrisair.com",
+        phone: "+1 (555) 432-1098",
+        company: "Ferris Aircraft Inc",
+        status: "contacted",
+        notes: "Pilot management scheduling tools needed. Shared catalog of flight logs CRM modules.",
+        createdDate: "2026-04-12",
+        lastUpdated: "2026-04-18 15:45:00",
+        history: [
+          { status: "new", date: "2026-04-12 11:00:00", note: "Captured from aerospace expo lead form." },
+          { status: "contacted", date: "2026-04-18 15:45:00", note: "Sent flight-deck custom blueprints via email." }
+        ]
+      },
+      {
+        id: "LF-1025",
+        name: "Arthur Curry",
+        email: "acurry@atlantismarine.org",
+        phone: "+1 (555) 890-1234",
+        company: "Atlantis Marine Resources",
+        status: "qualified",
+        notes: "Budget approved for global oceanography data CRM tracking.",
+        createdDate: "2026-03-25",
+        lastUpdated: "2026-05-02 10:15:00",
+        history: [
+          { status: "new", date: "2026-03-25 08:30:00", note: "Lead captured via environmental survey page." },
+          { status: "contacted", date: "2026-04-02 11:00:00", note: "Shared ocean grid layout specifications." },
+          { status: "qualified", date: "2026-05-02 10:15:00", note: "Finances allocated by steering committee." }
+        ]
+      },
+      {
+        id: "LF-1026",
+        name: "Victor Stone",
+        email: "vstone@star-labs.com",
+        phone: "+1 (555) 210-9876",
+        company: "S.T.A.R. Laboratories",
+        status: "converted",
+        notes: "Hardware-to-software API integrations required. Customer success program activated.",
+        createdDate: "2026-01-30",
+        lastUpdated: "2026-03-12 16:30:00",
+        history: [
+          { status: "new", date: "2026-01-30 09:30:00", note: "Inbound request regarding systems API." },
+          { status: "contacted", date: "2026-02-05 14:00:00", note: "Demo completed for systems engineering department." },
+          { status: "qualified", date: "2026-02-20 11:00:00", note: "Contract terms and security details finalized." },
+          { status: "converted", date: "2026-03-12 16:30:00", note: "License seats provisioned for the IT team." }
+        ]
+      },
+      {
+        id: "LF-1027",
+        name: "Oliver Queen",
+        email: "oqueen@queencons.com",
+        phone: "+1 (555) 345-6780",
+        company: "Queen Consolidated",
+        status: "lost",
+        notes: "Declined final contract terms due to sudden corporate restructuring.",
+        createdDate: "2026-02-28",
+        lastUpdated: "2026-05-10 11:00:00",
+        history: [
+          { status: "new", date: "2026-02-28 10:00:00", note: "Executive search catalog download." },
+          { status: "contacted", date: "2026-03-05 15:00:00", note: "Conducted initial discovery call." },
+          { status: "followup", date: "2026-04-12 12:00:00", note: "Presented enterprise pricing matrix." },
+          { status: "lost", date: "2026-05-10 11:00:00", note: "Board rejected budget in favor of in-house developments." }
+        ]
+      },
+      {
+        id: "LF-1028",
+        name: "John Jones",
+        email: "jjones@martianbio.com",
+        phone: "+1 (555) 678-9012",
+        company: "Martian Biotech",
+        status: "new",
+        notes: "Requested system pricing layouts for genetic database sorting.",
+        createdDate: "2026-06-07",
+        lastUpdated: "2026-06-07 15:20:00",
+        history: [
+          { status: "new", date: "2026-06-07 15:20:00", note: "Lead captured from landing page form." }
+        ]
+      },
+      {
+        id: "LF-1029",
+        name: "Billy Batson",
+        email: "bbatson@whizradio.com",
+        phone: "+1 (555) 543-2109",
+        company: "Whiz Radio Network",
+        status: "followup",
+        notes: "Broadcasting team looking for simplified client logs. Scheduled call on Friday.",
+        createdDate: "2026-05-22",
+        lastUpdated: "2026-06-03 09:30:00",
+        history: [
+          { status: "new", date: "2026-05-22 14:00:00", note: "Form sign up for single agent tier." },
+          { status: "contacted", date: "2026-05-25 11:00:00", note: "Brief check-in call. Shared startup guidelines." },
+          { status: "followup", date: "2026-06-03 09:30:00", note: "Scheduling follow-up demo session." }
+        ]
+      },
+      {
+        id: "LF-1030",
+        name: "Lois Lane",
+        email: "llane@dailyplanet.com",
+        phone: "+1 (555) 456-7891",
+        company: "Daily Planet Media",
+        status: "qualified",
+        notes: "Verified budget of $45k/year. High intent on workflow tools. Decision maker confirmed.",
+        createdDate: "2026-04-05",
+        lastUpdated: "2026-05-20 14:00:00",
+        history: [
+          { status: "new", date: "2026-04-05 09:00:00", note: "Organic newsletter signup." },
+          { status: "contacted", date: "2026-04-10 11:00:00", note: "Shared pricing and custom dashboard specifications." },
+          { status: "qualified", date: "2026-05-20 14:00:00", note: "Authorized by executive team." }
+        ]
+      },
+      {
+        id: "LF-1031",
+        name: "Barbara Gordon",
+        email: "bgordon@oracletech.net",
+        phone: "+1 (555) 789-1011",
+        company: "Oracle Tech Solutions",
+        status: "converted",
+        notes: "Closed 250-seat deal for secure cloud communications platform.",
+        createdDate: "2026-03-10",
+        lastUpdated: "2026-05-05 10:00:00",
+        history: [
+          { status: "new", date: "2026-03-10 09:00:00", note: "Captured from corporate webinar registration." },
+          { status: "contacted", date: "2026-03-15 14:00:00", note: "Tailored security guidelines shared." },
+          { status: "qualified", date: "2026-04-18 11:00:00", note: "Legal contract cleared." },
+          { status: "converted", date: "2026-05-05 10:00:00", note: "Invoice paid and system deployed." }
+        ]
+      },
+      {
+        id: "LF-1032",
+        name: "Dick Grayson",
+        email: "dgrayson@bludhavensd.gov",
+        phone: "+1 (555) 890-1212",
+        company: "Bludhaven Safety Dept",
+        status: "new",
+        notes: "Requires local deployment package for municipal database security.",
+        createdDate: "2026-06-08",
+        lastUpdated: "2026-06-08 11:40:00",
+        history: [
+          { status: "new", date: "2026-06-08 11:40:00", note: "Municipal inquiry submission." }
+        ]
+      },
+      {
+        id: "LF-1033",
+        name: "Jason Todd",
+        email: "jtodd@outlawtrade.com",
+        phone: "+1 (555) 901-2323",
+        company: "Outlaw Trading Co",
+        status: "lost",
+        notes: "No reply on multiple follow up outreach calls. Closing lead record.",
+        createdDate: "2026-01-15",
+        lastUpdated: "2026-04-10 17:00:00",
+        history: [
+          { status: "new", date: "2026-01-15 10:00:00", note: "Cold call database signup." },
+          { status: "contacted", date: "2026-01-22 14:30:00", note: "Voicemail left. Follow-up email dispatched." },
+          { status: "lost", date: "2026-04-10 17:00:00", note: "No contact established within 90 days." }
+        ]
+      },
+      {
+        id: "LF-1034",
+        name: "Tim Drake",
+        email: "tdrake@neonknights.org",
+        phone: "+1 (555) 012-3456",
+        company: "Neon Knights eSports",
+        status: "contacted",
+        notes: "Discussing team dashboard customization. Sent details about gaming layout API extensions.",
+        createdDate: "2026-05-01",
+        lastUpdated: "2026-05-15 16:30:00",
+        history: [
+          { status: "new", date: "2026-05-01 13:00:00", note: "Inbound request from blog link." },
+          { status: "contacted", date: "2026-05-15 16:30:00", note: "Phone call completed. Tailored blueprints sent." }
+        ]
+      },
+      {
+        id: "LF-1035",
+        name: "Damian Wayne",
+        email: "dwayne@alghulheritage.org",
+        phone: "+1 (555) 123-4568",
+        company: "Al Ghul Heritage",
+        status: "new",
+        notes: "High intent client requesting security clearances database specs.",
+        createdDate: "2026-06-09",
+        lastUpdated: "2026-06-09 14:15:00",
+        history: [
+          { status: "new", date: "2026-06-09 14:15:00", note: "Security inquiry submission." }
+        ]
+      },
+      {
+        id: "LF-1036",
+        name: "Kara Zor-El",
+        email: "kzor-el@midvaleagency.com",
+        phone: "+1 (555) 234-5679",
+        company: "Midvale Insurance Agency",
+        status: "followup",
+        notes: "Scheduling custom demo session. Client requests offline data sync capabilities.",
+        createdDate: "2026-04-20",
+        lastUpdated: "2026-05-18 10:00:00",
+        history: [
+          { status: "new", date: "2026-04-20 08:30:00", note: "Inbound SEO search signup." },
+          { status: "contacted", date: "2026-04-25 14:00:00", note: "Discovery chat done. Client requires offline module." },
+          { status: "followup", date: "2026-05-18 10:00:00", note: "Offline sync tech sheet dispatched." }
+        ]
+      },
+      {
+        id: "LF-1037",
+        name: "Peter Quill",
+        email: "pquill@milanologistics.com",
+        phone: "+1 (555) 345-6790",
+        company: "Milano Space Logistics",
+        status: "contacted",
+        notes: "Requires global fleet shipping trackers. Sent logistics templates package.",
+        createdDate: "2026-05-10",
+        lastUpdated: "2026-05-24 13:30:00",
+        history: [
+          { status: "new", date: "2026-05-10 11:00:00", note: "Referral from client network." },
+          { status: "contacted", date: "2026-05-24 13:30:00", note: "Briefing call completed. Shared logistics modules." }
+        ]
+      },
+      {
+        id: "LF-1038",
+        name: "Gamora Zen",
+        email: "gamora@zenwhoberi.io",
+        phone: "+1 (555) 456-7892",
+        company: "Zen Whoberi Tech Corp",
+        status: "qualified",
+        notes: "Budget verified at $120k. Looking for highly custom telemetry databases.",
+        createdDate: "2026-03-18",
+        lastUpdated: "2026-05-12 11:00:00",
+        history: [
+          { status: "new", date: "2026-03-18 09:30:00", note: "Web sign up on technical tier." },
+          { status: "contacted", date: "2026-03-24 15:00:00", note: "Product demonstration completed." },
+          { status: "qualified", date: "2026-05-12 11:00:00", note: "Procurement clearance approved." }
+        ]
+      },
+      {
+        id: "LF-1039",
+        name: "Rocket Raccoon",
+        email: "rocket@halfworldsec.org",
+        phone: "+1 (555) 567-8902",
+        company: "Halfworld Security Systems",
+        status: "converted",
+        notes: "Deal closed for complex weapon catalog telemetry integrations.",
+        createdDate: "2026-02-22",
+        lastUpdated: "2026-04-15 15:45:00",
+        history: [
+          { status: "new", date: "2026-02-22 10:15:00", note: "API key validation query." },
+          { status: "contacted", date: "2026-02-28 14:00:00", note: "Discussed specialized database schema integrations." },
+          { status: "qualified", date: "2026-03-20 16:30:00", note: "Compliance legal terms approved." },
+          { status: "converted", date: "2026-04-15 15:45:00", note: "Contract finalized, deposit cleared." }
+        ]
+      },
+      {
+        id: "LF-1040",
+        name: "Groot Flora",
+        email: "groot@planetx.org",
+        phone: "+1 (555) 678-9013",
+        company: "Planet X Environmental",
+        status: "new",
+        notes: "Inbound request for carbon tracking software modules.",
+        createdDate: "2026-06-06",
+        lastUpdated: "2026-06-06 13:00:00",
+        history: [
+          { status: "new", date: "2026-06-06 13:00:00", note: "Lead generated from green survey form." }
+        ]
+      },
+      {
+        id: "LF-1041",
+        name: "Carol Danvers",
+        email: "cdanvers@sword.gov",
+        phone: "+1 (555) 789-0124",
+        company: "S.W.O.R.D. Command Division",
+        status: "converted",
+        notes: "Satellite telemetry sync CRM modules deployed successfully.",
+        createdDate: "2026-03-01",
+        lastUpdated: "2026-04-22 10:00:00",
+        history: [
+          { status: "new", date: "2026-03-01 09:30:00", note: "Created by defense liaison." },
+          { status: "contacted", date: "2026-03-10 11:00:00", note: "Live data sync demo presented to directors." },
+          { status: "qualified", date: "2026-04-02 15:30:00", note: "Command center security validation passed." },
+          { status: "converted", date: "2026-04-22 10:00:00", note: "Procurement invoice paid." }
+        ]
+      },
+      {
+        id: "LF-1042",
+        name: "Nick Fury",
+        email: "nfury@shield.gov",
+        phone: "+1 (555) 890-1235",
+        company: "Avengers Liaison Group",
+        status: "qualified",
+        notes: "Security clearance level 8 passed. Awaiting final pricing signatures.",
+        createdDate: "2026-04-14",
+        lastUpdated: "2026-06-02 14:00:00",
+        history: [
+          { status: "new", date: "2026-04-14 09:15:00", note: "Liaison lead created." },
+          { status: "contacted", date: "2026-04-20 11:30:00", note: "System specifications review complete." },
+          { status: "qualified", date: "2026-06-02 14:00:00", note: "Government compliance checklist approved." }
+        ]
+      },
+      {
+        id: "LF-1043",
+        name: "Thor Odinson",
+        email: "thor@asgardianmetals.com",
+        phone: "+1 (555) 901-2346",
+        company: "Asgardian Mining & Metals",
+        status: "new",
+        notes: "Heavy resource inventory systems inquiry. Wants info on local databases.",
+        createdDate: "2026-06-09",
+        lastUpdated: "2026-06-09 16:50:00",
+        history: [
+          { status: "new", date: "2026-06-09 16:50:00", note: "Lead registered from heavy industry page." }
+        ]
+      },
+      {
+        id: "LF-1044",
+        name: "Loki Odinson",
+        email: "loki@mischiefmktg.com",
+        phone: "+1 (555) 012-3457",
+        company: "Mischief Marketing Agency",
+        status: "lost",
+        notes: "Client decided to build a custom solution internally.",
+        createdDate: "2026-01-20",
+        lastUpdated: "2026-03-15 17:00:00",
+        history: [
+          { status: "new", date: "2026-01-20 11:00:00", note: "Referral from trade show." },
+          { status: "contacted", date: "2026-01-25 14:00:00", note: "Product specs shared." },
+          { status: "lost", date: "2026-03-15 17:00:00", note: "Acquired custom framework elsewhere." }
+        ]
+      },
+      {
+        id: "LF-1045",
+        name: "Scott Lang",
+        email: "slang@pymparticles.com",
+        phone: "+1 (555) 123-4569",
+        company: "Pym Logistics Systems",
+        status: "followup",
+        notes: "Interested in localized mobile apps. Follow up regarding offline features.",
+        createdDate: "2026-05-15",
+        lastUpdated: "2026-05-28 11:30:00",
+        history: [
+          { status: "new", date: "2026-05-15 14:00:00", note: "Organic search query sign up." },
+          { status: "contacted", date: "2026-05-20 10:00:00", note: "Sent mobile SDK documentation links." },
+          { status: "followup", date: "2026-05-28 11:30:00", note: "Scheduled system integration follow-up." }
+        ]
+      },
+      {
+        id: "LF-1046",
+        name: "Hope van Dyne",
+        email: "h.vandyne@pymlabs.com",
+        phone: "+1 (555) 234-5680",
+        company: "Pym Research Laboratories",
+        status: "converted",
+        notes: "Closed 100-seat deal for core analytics dashboards.",
+        createdDate: "2026-02-10",
+        lastUpdated: "2026-04-10 16:30:00",
+        history: [
+          { status: "new", date: "2026-02-10 09:30:00", note: "Inbound lab inquiry." },
+          { status: "contacted", date: "2026-02-15 11:00:00", note: "Conducted live platform demonstration." },
+          { status: "qualified", date: "2026-03-18 14:00:00", note: "Corporate compliance cleared." },
+          { status: "converted", date: "2026-04-10 16:30:00", note: "Contract signed, billing setup completed." }
+        ]
+      },
+      {
+        id: "LF-1047",
+        name: "Clint Barton",
+        email: "cbarton@robinhoodarchery.com",
+        phone: "+1 (555) 345-6791",
+        company: "Robinhood Archery Supplies",
+        status: "contacted",
+        notes: "Requires simple catalog dashboard systems. Shared templates package.",
+        createdDate: "2026-05-08",
+        lastUpdated: "2026-05-18 10:15:00",
+        history: [
+          { status: "new", date: "2026-05-08 14:00:00", note: "Marketing list import." },
+          { status: "contacted", date: "2026-05-18 10:15:00", note: "Initial system specifications email dispatched." }
+        ]
+      },
+      {
+        id: "LF-1048",
+        name: "Kate Bishop",
+        email: "kbishop@bishopsecurity.com",
+        phone: "+1 (555) 456-7893",
+        company: "Bishop Corporate Security",
+        status: "new",
+        notes: "Requesting workflow custom specs for private security agencies.",
+        createdDate: "2026-06-02",
+        lastUpdated: "2026-06-02 09:00:00",
+        history: [
+          { status: "new", date: "2026-06-02 09:00:00", note: "Direct website lead form submit." }
+        ]
+      },
+      {
+        id: "LF-1049",
+        name: "Matt Murdock",
+        email: "murdock@nelsonmurdock.com",
+        phone: "+1 (555) 567-8903",
+        company: "Nelson & Murdock Law Offices",
+        status: "qualified",
+        notes: "Budget of $20k verified. Decision maker approved system configurations.",
+        createdDate: "2026-03-30",
+        lastUpdated: "2026-05-02 11:00:00",
+        history: [
+          { status: "new", date: "2026-03-30 08:30:00", note: "Liaison list capture." },
+          { status: "contacted", date: "2026-04-05 14:00:00", note: "Sent law firm customization documentation sheets." },
+          { status: "qualified", date: "2026-05-02 11:00:00", note: "Finance approvals processed by partners." }
+        ]
+      },
+      {
+        id: "LF-1050",
+        name: "Foggy Nelson",
+        email: "fnelson@nelsonmurdock.com",
+        phone: "+1 (555) 678-9014",
+        company: "Nelson & Murdock Law Offices",
+        status: "followup",
+        notes: "Requires screen reader accessibility verification document. Follow up on Monday.",
+        createdDate: "2026-04-22",
+        lastUpdated: "2026-05-12 15:30:00",
+        history: [
+          { status: "new", date: "2026-04-22 10:00:00", note: "Partner lead generated." },
+          { status: "contacted", date: "2026-04-28 11:30:00", note: "Accessibility specifications discussed." },
+          { status: "followup", date: "2026-05-12 15:30:00", note: "Dispatched VPAT accessibility statement sheet." }
+        ]
+      },
+      {
+        id: "LF-1051",
+        name: "Luke Cage",
+        email: "lcage@harlemheroes.com",
+        phone: "+1 (555) 789-0125",
+        company: "Harlem Heroes Security",
+        status: "converted",
+        notes: "Closed 10-seat local team setup. Customer onboarding complete.",
+        createdDate: "2026-01-25",
+        lastUpdated: "2026-02-28 10:15:00",
+        history: [
+          { status: "new", date: "2026-01-25 09:00:00", note: "Self sign up on standard tier." },
+          { status: "contacted", date: "2026-02-02 11:00:00", note: "Offered local group discount rates." },
+          { status: "qualified", date: "2026-02-15 14:00:00", note: "Licensing parameters approved by director." },
+          { status: "converted", date: "2026-02-28 10:15:00", note: "Billing activated, setup complete." }
+        ]
+      },
+      {
+        id: "LF-1052",
+        name: "Danny Rand",
+        email: "drand@randenterprises.com",
+        phone: "+1 (555) 890-1236",
+        company: "Rand Enterprises Inc",
+        status: "new",
+        notes: "Requested system specifications for massive global conglomerate dashboard structures.",
+        createdDate: "2026-06-04",
+        lastUpdated: "2026-06-04 15:30:00",
+        history: [
+          { status: "new", date: "2026-06-04 15:30:00", note: "Conglomerate inquiry submission." }
+        ]
+      },
+      {
+        id: "LF-1053",
+        name: "Jessica Jones",
+        email: "jjones@aliasinvestigations.com",
+        phone: "+1 (555) 901-2347",
+        company: "Alias Investigations",
+        status: "followup",
+        notes: "Interested in mobile platform dashboard trackers. Needs security key parameters.",
+        createdDate: "2026-05-12",
+        lastUpdated: "2026-05-22 13:00:00",
+        history: [
+          { status: "new", date: "2026-05-12 11:00:00", note: "Form inquiry for single agent tier." },
+          { status: "contacted", date: "2026-05-15 14:00:00", note: "Sent security encryption specifications sheet." },
+          { status: "followup", date: "2026-05-22 13:00:00", note: "Awaiting client's feedback on key parameters." }
+        ]
+      },
+      {
+        id: "LF-1054",
+        name: "Frank Castle",
+        email: "fcastle@punishersec.com",
+        phone: "+1 (555) 012-3458",
+        company: "Punisher Tactical Security",
+        status: "lost",
+        notes: "Chose customized tactical competitor specializing in weapon telemetry trackers.",
+        createdDate: "2026-02-05",
+        lastUpdated: "2026-04-12 17:00:00",
+        history: [
+          { status: "new", date: "2026-02-05 10:00:00", note: "Referral from security list." },
+          { status: "contacted", date: "2026-02-10 14:00:00", note: "discovery review meeting completed." },
+          { status: "followup", date: "2026-03-18 11:00:00", note: "Sent tailored security blueprints package." },
+          { status: "lost", date: "2026-04-12 17:00:00", note: "Declined agreement in favor of tactical ERP solution." }
+        ]
+      },
+      {
+        id: "LF-1055",
+        name: "Wade Wilson",
+        email: "pool@deadpool.com",
+        phone: "+1 (555) 123-4570",
+        company: "Mercenary Action Group",
+        status: "new",
+        notes: "Requested system brochures with massive styling configurations. Prefers bright red themes.",
+        createdDate: "2026-06-08",
+        lastUpdated: "2026-06-08 14:15:00",
+        history: [
+          { status: "new", date: "2026-06-08 14:15:00", note: "Inbound campaign submission form." }
+        ]
+      },
+      {
+        id: "LF-1056",
+        name: "Charles Xavier",
+        email: "cxavier@xavierinstitute.edu",
+        phone: "+1 (555) 234-5681",
+        company: "Xavier Institute of Education",
+        status: "converted",
+        notes: "Closed 50-seat volume deal for educational database management.",
+        createdDate: "2026-03-15",
+        lastUpdated: "2026-05-18 10:00:00",
+        history: [
+          { status: "new", date: "2026-03-15 09:30:00", note: "Captured from educational search query." },
+          { status: "contacted", date: "2026-03-20 11:00:00", note: "Discovery call completed. Shared licensing guidelines." },
+          { status: "qualified", date: "2026-04-28 14:00:00", note: "Academic pricing package approved by trustees." },
+          { status: "converted", date: "2026-05-18 10:00:00", note: "Billing activated and seat provisioning complete." }
+        ]
+      },
+      {
+        id: "LF-1057",
+        name: "Erik Lehnsherr",
+        email: "erik@magneticholdings.com",
+        phone: "+1 (555) 345-6792",
+        company: "Magnetic Holdings Corp",
+        status: "qualified",
+        notes: "Budget verified at $250k. Intrigued by metadata sorting algorithms.",
+        createdDate: "2026-04-10",
+        lastUpdated: "2026-05-15 11:00:00",
+        history: [
+          { status: "new", date: "2026-04-10 10:00:00", note: "Direct website brochure download." },
+          { status: "contacted", date: "2026-04-15 14:30:00", note: "Conducted initial discovery call." },
+          { status: "qualified", date: "2026-05-15 11:00:00", note: "Security clear and budget allocated." }
+        ]
+      },
+      {
+        id: "LF-1058",
+        name: "Logan Howlett",
+        email: "logan@weaponxrd.com",
+        phone: "+1 (555) 456-7894",
+        company: "Weapon X R&D Facility",
+        status: "followup",
+        notes: "Wants highly private offline DB packages. Awaiting clearance guidelines.",
+        createdDate: "2026-05-25",
+        lastUpdated: "2026-06-03 15:40:00",
+        history: [
+          { status: "new", date: "2026-05-25 13:00:00", note: "Referral from external contractor." },
+          { status: "contacted", date: "2026-05-28 10:00:00", note: "Outlined server privacy requirements." },
+          { status: "followup", date: "2026-06-03 15:40:00", note: "Awaiting legal feedback on private server licensing terms." }
+        ]
+      },
+      {
+        id: "LF-1059",
+        name: "Scott Summers",
+        email: "ssummers@cyclopsoptics.com",
+        phone: "+1 (555) 567-8904",
+        company: "Cyclops Optical Equipment",
+        status: "contacted",
+        notes: "Requires customized telemetry filters. Dispatched specs file.",
+        createdDate: "2026-05-04",
+        lastUpdated: "2026-05-12 11:30:00",
+        history: [
+          { status: "new", date: "2026-05-04 10:15:00", note: "Organic website signup." },
+          { status: "contacted", date: "2026-05-12 11:30:00", note: "Completed introduction call. Shared tailored specifications sheet." }
+        ]
+      },
+      {
+        id: "LF-1060",
+        name: "Jean Grey",
+        email: "jgrey@greymindcare.com",
+        phone: "+1 (555) 678-9015",
+        company: "Grey Mind Care Centers",
+        status: "converted",
+        notes: "Deal closed for healthcare client databases. System onboarding started.",
+        createdDate: "2026-02-20",
+        lastUpdated: "2026-04-18 10:30:00",
+        history: [
+          { status: "new", date: "2026-02-20 09:30:00", note: "Healthcare catalog download sign up." },
+          { status: "contacted", date: "2026-02-24 14:00:00", note: "Product demonstration completed." },
+          { status: "qualified", date: "2026-03-12 11:00:00", note: "HIPAA compliance audit cleared." },
+          { status: "converted", date: "2026-04-18 10:30:00", note: "Invoice processed, seat rollout initiated." }
+        ]
+      }
+    ];
+
+    // ==========================================
+    // 2. SUB-COMPONENTS EMBEDDING
+    // ==========================================
+
+    // --- 2.1 LOGIN VIEW ---
+    function Login({ onLogin, addToast }) {
+      const [email, setEmail] = useState('');
+      const [password, setPassword] = useState('');
+      const [customRole, setCustomRole] = useState('admin');
+      const [error, setError] = useState('');
+
+      const handleSubmit = (e) => {
+        e.preventDefault();
+        if (!email || !password) {
+          setError('Please fill in all fields.');
+          return;
+        }
+
+        const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+        if (!emailRegex.test(email)) {
+          setError('Please enter a valid email address.');
+          addToast('Invalid email format.', 'error');
+          return;
+        }
+
+        if (password.length < 6) {
+          setError('Password must be at least 6 characters.');
+          addToast('Password too short.', 'error');
+          return;
+        }
+
+        if (email === 'admin@leadflow.com' && password === 'password123') {
+          onLogin({ email, name: 'LeadFlow Administrator', role: 'admin', avatarSeed: 'A' });
+          addToast('Welcome back, Admin!', 'success');
+        } else if (email === 'user@leadflow.com' && password === 'password123') {
+          onLogin({ email, name: 'Sales Rep Demo', role: 'user', avatarSeed: 'U' });
+          addToast('Logged in as User.', 'success');
+        } else {
+          const namePart = email.split('@')[0];
+          const derivedName = namePart
+            .split(/[\._\-]/)
+            .map(word => word.charAt(0).toUpperCase() + word.slice(1))
+            .join(' ');
+          
+          const avatarSeed = namePart.charAt(0).toUpperCase() || 'U';
+          
+          onLogin({ 
+            email, 
+            name: derivedName, 
+            role: customRole, 
+            avatarSeed 
+          });
+          addToast(`Logged in as ${derivedName} (${customRole === 'admin' ? 'Admin' : 'Sales Rep'}).`, 'success');
+        }
+      };
+
+      const loadDemoUser = (role) => {
+        setEmail(role === 'admin' ? 'admin@leadflow.com' : 'user@leadflow.com');
+        setPassword('password123');
+        setCustomRole(role);
+        setError('');
+      };
+
+      return (
+        <div className="auth-container">
+          <div className="glass-panel auth-card">
+            <div className="auth-header">
+              <div className="logo-wrapper">
+                <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+                  <circle cx="9" cy="7" r="4" />
+                  <path d="M22 21v-2a4 4 0 0 0-3-3.87" />
+                  <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+                </svg>
+              </div>
+              <h2 className="auth-title">LeadFlow CRM</h2>
+              <p className="auth-subtitle">Enter your credentials to access your dashboard</p>
+            </div>
+
+            <form onSubmit={handleSubmit}>
+              {error && (
+                <div style={{
+                  background: 'rgba(239, 68, 68, 0.1)',
+                  border: '1px solid rgba(239, 68, 68, 0.2)',
+                  borderRadius: '8px',
+                  padding: '10px 14px',
+                  fontSize: '13px',
+                  color: '#ef4444',
+                  marginBottom: '20px',
+                  textAlign: 'center'
+                }}>
+                  {error}
+                </div>
+              )}
+
+              <div className="form-group">
+                <label className="form-label">Email Address</label>
+                <div className="input-wrapper">
+                  <span className="input-icon">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                      <rect width="20" height="16" x="2" y="4" rx="2" />
+                      <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" />
+                    </svg>
+                  </span>
+                  <input
+                    type="email"
+                    className="form-control"
+                    placeholder="admin@leadflow.com"
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                  />
+                </div>
+              </div>
+
+              <div className="form-group">
+                <label className="form-label">Password</label>
+                <div className="input-wrapper">
+                  <span className="input-icon">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                      <rect width="18" height="11" x="3" y="11" rx="2" ry="2" />
+                      <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+                    </svg>
+                  </span>
+                  <input
+                    type="password"
+                    className="form-control"
+                    placeholder="••••••••"
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                  />
+                </div>
+              </div>
+
+              <div className="form-group">
+                <label className="form-label">Access Role (For custom emails)</label>
+                <div className="role-selector-tabs" style={{
+                  display: 'flex',
+                  background: 'var(--bg-secondary)',
+                  border: '1px solid var(--border-color)',
+                  borderRadius: '10px',
+                  padding: '4px',
+                  gap: '4px'
+                }}>
+                  <button
+                    type="button"
+                    className={`role-tab ${customRole === 'admin' ? 'active' : ''}`}
+                    style={{
+                      flex: 1,
+                      padding: '8px',
+                      borderRadius: '6px',
+                      border: 'none',
+                      fontSize: '13px',
+                      fontWeight: '600',
+                      cursor: 'pointer',
+                      background: customRole === 'admin' ? 'var(--accent-gradient)' : 'transparent',
+                      color: customRole === 'admin' ? '#fff' : 'var(--text-secondary)',
+                      boxShadow: customRole === 'admin' ? '0 2px 8px rgba(79, 70, 229, 0.2)' : 'none',
+                      transition: 'all 0.2s ease'
+                    }}
+                    onClick={() => setCustomRole('admin')}
+                  >
+                    Administrator
+                  </button>
+                  <button
+                    type="button"
+                    className={`role-tab ${customRole === 'user' ? 'active' : ''}`}
+                    style={{
+                      flex: 1,
+                      padding: '8px',
+                      borderRadius: '6px',
+                      border: 'none',
+                      fontSize: '13px',
+                      fontWeight: '600',
+                      cursor: 'pointer',
+                      background: customRole === 'user' ? 'var(--accent-gradient)' : 'transparent',
+                      color: customRole === 'user' ? '#fff' : 'var(--text-secondary)',
+                      boxShadow: customRole === 'user' ? '0 2px 8px rgba(79, 70, 229, 0.2)' : 'none',
+                      transition: 'all 0.2s ease'
+                    }}
+                    onClick={() => setCustomRole('user')}
+                  >
+                    Sales Rep
+                  </button>
+                </div>
+              </div>
+
+              <button type="submit" className="btn-primary" style={{ marginTop: '10px' }}>
+                <span>Sign In</span>
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4" />
+                  <polyline points="10 17 15 12 10 7" />
+                  <line x1="15" x2="3" y1="12" y2="12" />
+                </svg>
+              </button>
+            </form>
+
+            <div className="demo-credentials">
+              <h4>Demo Accounts (Click to Fill)</h4>
+              <p style={{ display: 'flex', gap: '8px', marginTop: '8px' }}>
+                <button
+                  type="button"
+                  className="btn-secondary"
+                  style={{ flex: 1, padding: '6px', fontSize: '12px' }}
+                  onClick={() => loadDemoUser('admin')}
+                >
+                  Admin Demo
+                </button>
+                <button
+                  type="button"
+                  className="btn-secondary"
+                  style={{ flex: 1, padding: '6px', fontSize: '12px' }}
+                  onClick={() => loadDemoUser('user')}
+                >
+                  Sales Rep Demo
+                </button>
+              </p>
+              <div style={{ marginTop: '10px', fontSize: '11px', lineHeight: '1.4' }}>
+                <strong>Admin</strong>: has full CRUD capabilities.<br />
+                <strong>User</strong>: cannot Edit details or Delete leads.
+              </div>
+            </div>
+          </div>
+        </div>
+      );
+    }
+
+    // --- 2.2 SIDEBAR NAV ---
+    function Sidebar({ activeView, onViewChange, currentUser, onLogout, isOpen, setIsOpen }) {
+      const menuItems = [
+        {
+          id: 'dashboard',
+          label: 'Dashboard',
+          icon: (
+            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <rect width="7" height="9" x="3" y="3" rx="1" />
+              <rect width="7" height="5" x="14" y="3" rx="1" />
+              <rect width="7" height="9" x="14" y="12" rx="1" />
+              <rect width="7" height="5" x="3" y="16" rx="1" />
+            </svg>
+          )
+        },
+        {
+          id: 'leads',
+          label: 'Leads',
+          icon: (
+            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+              <circle cx="9" cy="7" r="4" />
+              <path d="M22 21v-2a4 4 0 0 0-3-3.87" />
+              <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+            </svg>
+          )
+        },
+        {
+          id: 'analytics',
+          label: 'Analytics',
+          icon: (
+            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <line x1="18" x2="18" y1="20" y2="10" />
+              <line x1="12" x2="12" y1="20" y2="4" />
+              <line x1="6" x2="6" y1="20" y2="14" />
+            </svg>
+          )
+        },
+        {
+          id: 'reports',
+          label: 'Reports',
+          icon: (
+            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z" />
+              <polyline points="14 2 14 8 20 8" />
+              <line x1="16" x2="8" y1="13" y2="13" />
+              <line x1="16" x2="8" y1="17" y2="17" />
+              <line x1="10" x2="8" y1="9" y2="9" />
+            </svg>
+          )
+        },
+        {
+          id: 'settings',
+          label: 'Settings',
+          icon: (
+            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.1a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z" />
+              <circle cx="12" cy="12" r="3" />
+            </svg>
+          )
+        }
+      ];
+
+      return (
+        <aside className={`app-sidebar ${isOpen ? 'mobile-open' : ''}`}>
+          <button
+            className="sidebar-close-btn"
+            style={{ display: 'none' }}
+            onClick={() => setIsOpen(false)}
+          >
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <line x1="18" x2="6" y1="6" y2="18" />
+              <line x1="6" x2="18" y1="6" y2="18" />
+            </svg>
+          </button>
+
+          <div className="sidebar-logo">
+            <div className="sidebar-logo-icon">
+              <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+                <circle cx="9" cy="7" r="4" />
+                <path d="M22 21v-2a4 4 0 0 0-3-3.87" />
+                <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+              </svg>
+            </div>
+            <span>LeadFlow CRM</span>
+          </div>
+
+          <ul className="sidebar-menu">
+            {menuItems.map((item) => (
+              <li key={item.id}>
+                <button
+                  className={`sidebar-item-btn ${activeView === item.id ? 'active' : ''}`}
+                  onClick={() => {
+                    onViewChange(item.id);
+                    setIsOpen(false);
+                  }}
+                >
+                  {item.icon}
+                  <span>{item.label}</span>
+                </button>
+              </li>
+            ))}
+          </ul>
+
+          <div className="sidebar-footer">
+            <div className="sidebar-user" style={{ marginBottom: '14px' }}>
+              <div className="user-avatar">
+                {currentUser.avatarSeed || currentUser.name.charAt(0)}
+              </div>
+              <div className="user-info">
+                <div className="user-name">{currentUser.name}</div>
+                <div className="user-role-badge">
+                  {currentUser.role === 'admin' ? 'Administrator' : 'Sales Agent'}
+                </div>
+              </div>
+            </div>
+
+            <button
+              className="sidebar-item-btn"
+              style={{ color: '#ef4444', borderTop: '1px dashed var(--border-color)', borderRadius: '0', paddingTop: '14px' }}
+              onClick={() => {
+                if (window.confirm("Are you sure you want to log out of LeadFlow CRM?")) {
+                  onLogout();
+                }
+              }}
+            >
+              <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+                <polyline points="16 17 21 12 16 7" />
+                <line x1="21" x2="9" y1="12" y2="12" />
+              </svg>
+              <span>Log Out</span>
+            </button>
+          </div>
+        </aside>
+      );
+    }
+
+    // --- 2.3 TOP HEADER BAR ---
+    function Header({ activeView, theme, onThemeToggle, onMobileMenuToggle, currentUser }) {
+      const getBreadcrumbTitle = () => {
+        switch (activeView) {
+          case 'dashboard': return 'Dashboard Overview';
+          case 'leads': return 'Leads Directory';
+          case 'analytics': return 'Performance Analytics';
+          case 'reports': return 'Summary Reports';
+          case 'settings': return 'System Settings';
+          default: return 'CRM Workspace';
+        }
+      };
+
+      return (
+        <header className="app-navbar">
+          <div className="navbar-left">
+            <button className="nav-toggle-btn" onClick={onMobileMenuToggle}>
+              <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <line x1="4" x2="20" y1="12" y2="12" />
+                <line x1="4" x2="20" y1="6" y2="6" />
+                <line x1="4" x2="20" y1="18" y2="18" />
+              </svg>
+            </button>
+
+            <div className="breadcrumbs">
+              <span className="breadcrumb-item">LeadFlow CRM</span>
+              <span className="breadcrumb-separator">/</span>
+              <span className="breadcrumb-active">{getBreadcrumbTitle()}</span>
+            </div>
+          </div>
+
+          <div className="navbar-right">
+            <button
+              className="theme-toggle-btn"
+              onClick={onThemeToggle}
+              title={theme === 'dark' ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
+            >
+              {theme === 'dark' ? (
+                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                  <circle cx="12" cy="12" r="4" />
+                  <path d="M12 2v2" />
+                  <path d="M12 20v2" />
+                  <path d="m4.93 4.93 1.41 1.41" />
+                  <path d="m17.66 17.66 1.41 1.41" />
+                  <path d="M2 12h2" />
+                  <path d="M20 12h2" />
+                  <path d="m6.34 17.66-1.41 1.41" />
+                  <path d="m19.07 4.93-1.41 1.41" />
+                </svg>
+              ) : (
+                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
+                </svg>
+              )}
+            </button>
+
+            <button className="notification-btn" title="View Alerts">
+              <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9" />
+                <path d="M10.3 21a1.94 1.94 0 0 0 3.4 0" />
+              </svg>
+              <span className="notification-badge"></span>
+            </button>
+
+            <div style={{ display: 'flex', alignItems: 'center', gap: '8px', borderLeft: '1px solid var(--border-color)', paddingLeft: '16px' }}>
+              <div
+                className="user-avatar"
+                style={{ width: '34px', height: '34px', fontSize: '13px' }}
+              >
+                {currentUser.avatarSeed || currentUser.name.charAt(0)}
+              </div>
+              <div style={{ display: 'flex', flexDirection: 'column' }}>
+                <span style={{ fontSize: '13px', fontWeight: '600', maxWidth: '100px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                  {currentUser.name.split(' ')[0]}
+                </span>
+              </div>
+            </div>
+          </div>
+        </header>
+      );
+    }
+
+    // --- 2.4 DASHBOARD VIEW ---
+    function Dashboard({ leads, onViewChange, onAddLeadClick }) {
+      const stats = useMemo(() => {
+        const total = leads.length;
+        const isNew = leads.filter(l => l.status === 'new').length;
+        const contacted = leads.filter(l => l.status === 'contacted').length;
+        const converted = leads.filter(l => l.status === 'converted').length;
+
+        const growthNew = "+12% this week";
+        const growthContacted = "+5% this week";
+        const growthConverted = "+18% this month";
+
+        return { total, isNew, contacted, converted, growthNew, growthContacted, growthConverted };
+      }, [leads]);
+
+      const recentActivity = useMemo(() => {
+        const activities = [];
+        leads.forEach(lead => {
+          lead.history.forEach(hist => {
+            activities.push({
+              leadId: lead.id,
+              leadName: lead.name,
+              company: lead.company,
+              status: hist.status,
+              date: hist.date,
+              note: hist.note
+            });
+          });
+        });
+
+        return activities
+          .sort((a, b) => new Date(b.date) - new Date(a.date))
+          .slice(0, 5);
+      }, [leads]);
+
+      const lineChartData = useMemo(() => {
+        const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun"];
+        const counts = [0, 0, 0, 0, 0, 0];
+
+        leads.forEach(lead => {
+          if (lead.createdDate) {
+            const monthNum = parseInt(lead.createdDate.split('-')[1], 10);
+            if (monthNum >= 1 && monthNum <= 6) {
+              counts[monthNum - 1]++;
+            }
+          }
+        });
+
+        const maxVal = Math.max(...counts, 4);
+        const height = 140;
+        const width = 460;
+        const paddingLeft = 40;
+        const paddingRight = 20;
+        const points = counts.map((count, index) => {
+          const x = paddingLeft + (index * (width - paddingLeft - paddingRight) / (counts.length - 1));
+          const y = 160 - (count * height / maxVal);
+          return { x, y, val: count, month: months[index] };
+        });
+
+        let pathD = "";
+        let areaD = "";
+        if (points.length > 0) {
+          pathD = `M ${points[0].x} ${points[0].y}`;
+          areaD = `M ${points[0].x} 160 L ${points[0].x} ${points[0].y}`;
+          for (let i = 1; i < points.length; i++) {
+            pathD += ` L ${points[i].x} ${points[i].y}`;
+            areaD += ` L ${points[i].x} ${points[i].y}`;
+          }
+          areaD += ` L ${points[points.length - 1].x} 160 Z`;
+        }
+
+        return { points, pathD, areaD, maxVal };
+      }, [leads]);
+
+      const statusDistribution = useMemo(() => {
+        const categories = ['new', 'contacted', 'followup', 'qualified', 'converted', 'lost'];
+        const colors = {
+          new: '#3b82f6',
+          contacted: '#06b6d4',
+          followup: '#f59e0b',
+          qualified: '#8b5cf6',
+          converted: '#10b981',
+          lost: '#6b7280'
+        };
+
+        const counts = categories.reduce((acc, cat) => {
+          acc[cat] = leads.filter(l => l.status === cat).length;
+          return acc;
+        }, {});
+
+        const total = leads.length || 1;
+        let accumulatedAngle = 0;
+        const radius = 60;
+        const circumference = 2 * Math.PI * radius;
+
+        return categories.map(cat => {
+          const val = counts[cat];
+          const pct = (val / total) * 100;
+          const length = (pct / 100) * circumference;
+          const offset = circumference - accumulatedAngle;
+          accumulatedAngle += length;
+          return {
+            category: cat,
+            count: val,
+            percentage: pct.toFixed(1),
+            strokeColor: colors[cat],
+            strokeDash: `${length} ${circumference - length}`,
+            strokeOffset: offset
+          };
+        });
+      }, [leads]);
+
+      return (
+        <div className="app-panel">
+          <div className="panel-header">
+            <div>
+              <h1 className="panel-title">Dashboard Overview</h1>
+              <p className="panel-subtitle">Here is the current performance status of your sales leads database.</p>
+            </div>
+            <div>
+              <button className="btn-primary" onClick={onAddLeadClick}>
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                  <line x1="12" x2="12" y1="5" y2="19" />
+                  <line x1="5" x2="19" y1="12" y2="12" />
+                </svg>
+                <span>Add New Lead</span>
+              </button>
+            </div>
+          </div>
+
+          <div className="stats-grid">
+            <div className="glass-card stat-card">
+              <div className="stat-info">
+                <span className="stat-label">Total Leads</span>
+                <span className="stat-value">{stats.total}</span>
+                <span className="stat-trend up">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                    <polyline points="22 7 13.5 15.5 8.5 10.5 2 17" />
+                    <polyline points="16 7 22 7 22 13" />
+                  </svg>
+                  <span>+8.2% monthly growth</span>
+                </span>
+              </div>
+              <div className="stat-icon-box total">
+                <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
+                  <circle cx="9" cy="7" r="4" />
+                  <path d="M23 21v-2a4 4 0 0 0-3-3.87" />
+                  <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+                </svg>
+              </div>
+            </div>
+
+            <div className="glass-card stat-card">
+              <div className="stat-info">
+                <span className="stat-label">New Leads</span>
+                <span className="stat-value">{stats.isNew}</span>
+                <span className="stat-trend up">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                    <polyline points="22 7 13.5 15.5 8.5 10.5 2 17" />
+                    <polyline points="16 7 22 7 22 13" />
+                  </svg>
+                  <span>{stats.growthNew}</span>
+                </span>
+              </div>
+              <div className="stat-icon-box new">
+                <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M12 2v20" />
+                  <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6" />
+                </svg>
+              </div>
+            </div>
+
+            <div className="glass-card stat-card">
+              <div className="stat-info">
+                <span className="stat-label">Contacted</span>
+                <span className="stat-value">{stats.contacted}</span>
+                <span className="stat-trend up">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                    <polyline points="22 7 13.5 15.5 8.5 10.5 2 17" />
+                    <polyline points="16 7 22 7 22 13" />
+                  </svg>
+                  <span>{stats.growthContacted}</span>
+                </span>
+              </div>
+              <div className="stat-icon-box contacted">
+                <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z" />
+                </svg>
+              </div>
+            </div>
+
+            <div className="glass-card stat-card">
+              <div className="stat-info">
+                <span className="stat-label">Converted</span>
+                <span className="stat-value">{stats.converted}</span>
+                <span className="stat-trend up">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                    <polyline points="22 7 13.5 15.5 8.5 10.5 2 17" />
+                    <polyline points="16 7 22 7 22 13" />
+                  </svg>
+                  <span>{stats.growthConverted}</span>
+                </span>
+              </div>
+              <div className="stat-icon-box converted">
+                <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" />
+                  <polyline points="22 4 12 14.01 9 11.01" />
+                </svg>
+              </div>
+            </div>
+          </div>
+
+          <div className="dashboard-grid">
+            <div className="glass-card chart-container">
+              <div className="chart-header">
+                <h3 className="chart-title">Lead Acquisition Trends (Jan - Jun 2026)</h3>
+                <span style={{ fontSize: '12px', color: 'var(--text-secondary)', display: 'flex', alignItems: 'center', gap: '6px' }}>
+                  <span style={{ display: 'inline-block', width: '8px', height: '8px', background: 'var(--color-primary)', borderRadius: '50%' }}></span>
+                  New Signups
+                </span>
+              </div>
+
+              <svg className="svg-chart" viewBox="0 0 480 180" width="100%">
+                <defs>
+                  <linearGradient id="areaGradient" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stopColor="var(--color-primary)" stopOpacity="0.25" />
+                    <stop offset="100%" stopColor="var(--color-primary)" stopOpacity="0" />
+                  </linearGradient>
+                </defs>
+
+                {[0, 1, 2, 3, 4].map((grid, idx) => {
+                  const y = 20 + (idx * 35);
+                  const gridLabel = Math.round(lineChartData.maxVal - (idx * lineChartData.maxVal / 4));
+                  return (
+                    <g key={idx}>
+                      <line x1="40" y1={y} x2="460" y2={y} className="chart-grid-line" />
+                      <text x="25" y={y + 4} textAnchor="end" style={{ fontSize: '10px', fill: 'var(--text-muted)' }}>{gridLabel}</text>
+                    </g>
+                  );
+                })}
+
+                <path d={lineChartData.areaD} className="chart-area" />
+                <path d={lineChartData.pathD} className="chart-line" />
+
+                {lineChartData.points.map((pt, idx) => (
+                  <g key={idx} className="chart-point-group">
+                    <circle cx={pt.x} cy={pt.y} r="5" fill="var(--bg-secondary)" stroke="var(--color-primary)" strokeWidth="3" style={{ cursor: 'pointer' }} />
+                    <text x={pt.x} y={pt.y - 10} className="chart-label-text" style={{ fontWeight: '600', fill: 'var(--text-primary)' }}>{pt.val}</text>
+                    <text x={pt.x} y="174" className="chart-label-text">{pt.month}</text>
+                  </g>
+                ))}
+
+                <line x1="40" y1="160" x2="460" y2="160" stroke="var(--border-color)" strokeWidth="1" />
+              </svg>
+            </div>
+
+            <div className="glass-card chart-container" style={{ display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
+              <div>
+                <div className="chart-header" style={{ marginBottom: '14px' }}>
+                  <h3 className="chart-title">Lead Status Distribution</h3>
+                </div>
+
+                <div style={{ display: 'flex', justifyContent: 'center', margin: '10px 0' }}>
+                  <svg width="150" height="150" viewBox="0 0 150 150">
+                    <circle cx="75" cy="75" r="60" fill="transparent" stroke="var(--border-color)" strokeWidth="12" />
+                    {statusDistribution.map((seg, idx) => (
+                      <circle
+                        key={idx}
+                        cx="75"
+                        cy="75"
+                        r="60"
+                        fill="transparent"
+                        className="chart-donut-segment"
+                        stroke={seg.strokeColor}
+                        strokeDasharray={seg.strokeDash}
+                        strokeDashoffset={seg.strokeOffset}
+                        transform="rotate(-90 75 75)"
+                        title={`${seg.category}: ${seg.count} (${seg.percentage}%)`}
+                      />
+                    ))}
+                    <text x="75" y="72" textAnchor="middle" style={{ fontSize: '18px', fontWeight: '800', fill: 'var(--text-primary)', fontFamily: 'var(--font-display)' }}>
+                      {leads.length}
+                    </text>
+                    <text x="75" y="88" textAnchor="middle" style={{ fontSize: '10px', fill: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.5px' }}>
+                      Total Leads
+                    </text>
+                  </svg>
+                </div>
+              </div>
+
+              <div className="donut-legend">
+                {statusDistribution.slice(0, 4).map((seg, idx) => (
+                  <div key={idx} className="legend-item">
+                    <span className="legend-color" style={{ backgroundColor: seg.strokeColor }}></span>
+                    <span style={{ textTransform: 'capitalize', whiteSpace: 'nowrap', textOverflow: 'ellipsis', overflow: 'hidden' }}>
+                      {seg.category} ({seg.count})
+                    </span>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+
+          <div className="dashboard-grid" style={{ gridTemplateColumns: '1.2fr 1.8fr' }}>
+            <div className="glass-card" style={{ padding: '24px' }}>
+              <h3 className="chart-title" style={{ marginBottom: '18px' }}>CRM Direct Actions</h3>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+                <button
+                  className="sidebar-item-btn"
+                  style={{ background: 'rgba(79, 70, 229, 0.05)', color: 'var(--color-primary)', border: '1px solid rgba(79, 70, 229, 0.1)', borderRadius: '10px' }}
+                  onClick={() => onViewChange('leads')}
+                >
+                  <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                    <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+                    <circle cx="9" cy="7" r="4" />
+                    <line x1="19" x2="19" y1="8" y2="14" />
+                    <line x1="22" x2="16" y1="11" y2="11" />
+                  </svg>
+                  <span>Manage Leads Directory</span>
+                </button>
+
+                <button
+                  className="sidebar-item-btn"
+                  style={{ background: 'rgba(16, 185, 129, 0.05)', color: 'var(--color-success)', border: '1px solid rgba(16, 185, 129, 0.1)', borderRadius: '10px' }}
+                  onClick={() => onViewChange('reports')}
+                >
+                  <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                    <polyline points="7 10 12 15 17 10" />
+                    <line x1="12" x2="12" y1="15" y2="3" />
+                  </svg>
+                  <span>Download Performance CSV</span>
+                </button>
+
+                <button
+                  className="sidebar-item-btn"
+                  style={{ background: 'rgba(139, 92, 246, 0.05)', color: 'var(--color-qualified)', border: '1px solid rgba(139, 92, 246, 0.1)', borderRadius: '10px' }}
+                  onClick={() => onViewChange('analytics')}
+                >
+                  <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                    <path d="M3 3v18h18" />
+                    <path d="m19 9-5 5-4-4-3 3" />
+                  </svg>
+                  <span>View Interactive Analytics</span>
+                </button>
+              </div>
+
+              <div style={{ marginTop: '24px', padding: '16px', background: 'var(--bg-primary)', borderRadius: '10px', fontSize: '13px', lineHeight: '1.5', border: '1px solid var(--border-color)' }}>
+                <strong>💡 Protip</strong>: Maintain database health by updating statuses regularly. Leads with status <em>Converted</em> calculate directly into the sales commission models.
+              </div>
+            </div>
+
+            <div className="glass-card activity-panel">
+              <h3 className="chart-title" style={{ marginBottom: '18px' }}>Recent Sales Activity</h3>
+              <div className="activity-list">
+                {recentActivity.length === 0 ? (
+                  <div style={{ padding: '20px', textAlign: 'center', color: 'var(--text-muted)', fontSize: '13px' }}>
+                    No recent activity records found.
+                  </div>
+                ) : (
+                  recentActivity.map((act, index) => (
+                    <div key={index} className="activity-item">
+                      <div className="activity-avatar" style={{
+                        backgroundColor:
+                          act.status === 'converted' ? 'rgba(16, 185, 129, 0.12)' :
+                            act.status === 'lost' ? 'rgba(239, 68, 68, 0.12)' : 'rgba(79, 70, 229, 0.12)',
+                        color:
+                          act.status === 'converted' ? 'var(--color-success)' :
+                            act.status === 'lost' ? 'var(--color-danger)' : 'var(--color-primary)'
+                      }}>
+                        {act.leadName.charAt(0)}
+                      </div>
+                      <div className="activity-details">
+                        <div className="activity-text">
+                          <strong>{act.leadName}</strong> ({act.company}) updated to <span className={`lead-status-badge status-${act.status}`} style={{ padding: '2px 6px', fontSize: '10px' }}>{act.status}</span>
+                          <div style={{ color: 'var(--text-secondary)', marginTop: '4px', fontSize: '12px', fontStyle: 'italic' }}>
+                            "{act.note || 'No notes left.'}"
+                          </div>
+                        </div>
+                        <div className="activity-time">{act.date}</div>
+                      </div>
+                    </div>
+                  ))
+                )}
+              </div>
+            </div>
+          </div>
+        </div>
+      );
+    }
+
+    // --- 2.5 LEADS MANAGEMENT DIRECTORY ---
+    function Leads({ leads, onAdd, onEdit, onDelete, currentUser, addToast }) {
+      const [searchTerm, setSearchTerm] = useState('');
+      const [searchField, setSearchField] = useState('name');
+      const [statusFilter, setStatusFilter] = useState('all');
+      const [dateFilter, setDateFilter] = useState('');
+      const [sortField, setSortField] = useState('createdDate');
+      const [sortOrder, setSortOrder] = useState('desc');
+      const [currentPage, setCurrentPage] = useState(1);
+      const itemsPerPage = 8;
+
+      const [selectedLead, setSelectedLead] = useState(null);
+      const [activeModal, setActiveModal] = useState(null);
+
+      const initialFormState = {
+        name: '',
+        email: '',
+        phone: '',
+        company: '',
+        status: 'new',
+        notes: ''
+      };
+      const [formValues, setFormValues] = useState(initialFormState);
+      const [formErrors, setFormErrors] = useState({});
+
+      const processedLeads = useMemo(() => {
+        let result = [...leads];
+
+        if (searchTerm.trim() !== '') {
+          const query = searchTerm.toLowerCase();
+          result = result.filter(lead => {
+            if (searchField === 'name') {
+              return lead.name.toLowerCase().includes(query);
+            } else {
+              return lead.email.toLowerCase().includes(query);
+            }
+          });
+        }
+
+        if (statusFilter !== 'all') {
+          result = result.filter(lead => lead.status === statusFilter);
+        }
+
+        if (dateFilter) {
+          result = result.filter(lead => lead.createdDate === dateFilter);
+        }
+
+        result.sort((a, b) => {
+          let valA = a[sortField];
+          let valB = b[sortField];
+
+          if (sortField === 'name') {
+            valA = valA.toLowerCase();
+            valB = valB.toLowerCase();
+          }
+
+          if (valA < valB) return sortOrder === 'asc' ? -1 : 1;
+          if (valA > valB) return sortOrder === 'asc' ? 1 : -1;
+          return 0;
+        });
+
+        return result;
+      }, [leads, searchTerm, searchField, statusFilter, dateFilter, sortField, sortOrder]);
+
+      const totalPages = Math.max(Math.ceil(processedLeads.length / itemsPerPage), 1);
+      const paginatedLeads = useMemo(() => {
+        const startIndex = (currentPage - 1) * itemsPerPage;
+        return processedLeads.slice(startIndex, startIndex + itemsPerPage);
+      }, [processedLeads, currentPage]);
+
+      const handlePageChange = (pageNum) => {
+        if (pageNum >= 1 && pageNum <= totalPages) {
+          setCurrentPage(pageNum);
+        }
+      };
+
+      const handleSort = (field) => {
+        if (sortField === field) {
+          setSortOrder(sortOrder === 'asc' ? 'desc' : 'asc');
+        } else {
+          setSortField(field);
+          setSortOrder('asc');
+        }
+        setCurrentPage(1);
+      };
+
+      const handleResetForm = () => {
+        setFormValues(initialFormState);
+        setFormErrors({});
+      };
+
+      const validateForm = () => {
+        const errors = {};
+        if (!formValues.name.trim()) errors.name = 'Full Name is required.';
+        if (!formValues.email.trim()) {
+          errors.email = 'Email Address is required.';
+        } else if (!/\S+@\S+\.\S+/.test(formValues.email)) {
+          errors.email = 'Invalid Email Address syntax.';
+        }
+        if (!formValues.phone.trim()) errors.phone = 'Phone Number is required.';
+        if (!formValues.company.trim()) errors.company = 'Company Name is required.';
+
+        setFormErrors(errors);
+        return Object.keys(errors).length === 0;
+      };
+
+      const openAddModal = () => {
+        if (currentUser.role !== 'admin') {
+          addToast('Permission denied. Admins only can create leads.', 'error');
+          return;
+        }
+        handleResetForm();
+        setActiveModal('add');
+      };
+
+      const openEditModal = (lead) => {
+        if (currentUser.role !== 'admin') {
+          addToast('Restricted. Sales agents are locked from editing details.', 'error');
+          return;
+        }
+        setSelectedLead(lead);
+        setFormValues({
+          name: lead.name,
+          email: lead.email,
+          phone: lead.phone,
+          company: lead.company,
+          status: lead.status,
+          notes: lead.notes || ''
+        });
+        setFormErrors({});
+        setActiveModal('edit');
+      };
+
+      const openDeleteModal = (lead) => {
+        if (currentUser.role !== 'admin') {
+          addToast('Permission denied. Only Admins can purge records.', 'error');
+          return;
+        }
+        setSelectedLead(lead);
+        setActiveModal('delete');
+      };
+
+      const openDetailsDrawer = (lead) => {
+        setSelectedLead(lead);
+        setActiveModal('details');
+      };
+
+      const handleAddSubmit = (e) => {
+        e.preventDefault();
+        if (!validateForm()) return;
+        onAdd(formValues);
+        setActiveModal(null);
+      };
+
+      const handleEditSubmit = (e) => {
+        e.preventDefault();
+        if (!validateForm()) return;
+        onEdit(selectedLead.id, formValues);
+        setActiveModal(null);
+      };
+
+      const handleDeleteConfirm = () => {
+        onDelete(selectedLead.id);
+        setActiveModal(null);
+      };
+
+      return (
+        <div className="app-panel">
+          <div className="panel-header">
+            <div>
+              <h1 className="panel-title">Leads Directory</h1>
+              <p className="panel-subtitle">Manage, edit, and track lead conversion processes here.</p>
+            </div>
+            <div className="action-buttons">
+              <button className="btn-primary" onClick={openAddModal}>
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                  <line x1="12" x2="12" y1="5" y2="19" />
+                  <line x1="5" x2="19" y1="12" y2="12" />
+                </svg>
+                <span>Add New Lead</span>
+              </button>
+            </div>
+          </div>
+
+          <div className="leads-workspace">
+            <div className="glass-card leads-toolbar">
+              <div className="search-filter-box">
+                <div className="search-input-wrapper">
+                  <svg className="search-control-icon" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                    <circle cx="11" cy="11" r="8" />
+                    <path d="m21 21-4.3-4.3" />
+                  </svg>
+                  <input
+                    type="text"
+                    className="search-control"
+                    placeholder={`Search by ${searchField === 'name' ? 'name' : 'email'}...`}
+                    value={searchTerm}
+                    onChange={(e) => {
+                      setSearchTerm(e.target.value);
+                      setCurrentPage(1);
+                    }}
+                  />
+                </div>
+
+                <select
+                  className="filter-select"
+                  value={searchField}
+                  onChange={(e) => setSearchField(e.target.value)}
+                  style={{ width: '130px' }}
+                >
+                  <option value="name">Search Name</option>
+                  <option value="email">Search Email</option>
+                </select>
+
+                <select
+                  className="filter-select"
+                  value={statusFilter}
+                  onChange={(e) => {
+                    setStatusFilter(e.target.value);
+                    setCurrentPage(1);
+                  }}
+                  style={{ width: '140px' }}
+                >
+                  <option value="all">All Statuses</option>
+                  <option value="new">New</option>
+                  <option value="contacted">Contacted</option>
+                  <option value="followup">Follow Up</option>
+                  <option value="qualified">Qualified</option>
+                  <option value="converted">Converted</option>
+                  <option value="lost">Lost</option>
+                </select>
+
+                <input
+                  type="date"
+                  className="filter-date-input"
+                  value={dateFilter}
+                  onChange={(e) => {
+                    setDateFilter(e.target.value);
+                    setCurrentPage(1);
+                  }}
+                />
+              </div>
+
+              <div style={{ fontSize: '13px', color: 'var(--text-secondary)' }}>
+                Found <strong>{processedLeads.length}</strong> leads
+              </div>
+            </div>
+
+            <div className="glass-panel leads-table-container">
+              <table className="leads-table">
+                <thead>
+                  <tr>
+                    <th>Lead ID</th>
+                    <th className="sortable" onClick={() => handleSort('name')}>
+                      Name
+                      <span className="sort-icon">
+                        {sortField === 'name' ? (sortOrder === 'asc' ? '▲' : '▼') : '↕'}
+                      </span>
+                    </th>
+                    <th>Email</th>
+                    <th>Phone</th>
+                    <th>Company</th>
+                    <th className="sortable" onClick={() => handleSort('createdDate')}>
+                      Created Date
+                      <span className="sort-icon">
+                        {sortField === 'createdDate' ? (sortOrder === 'asc' ? '▲' : '▼') : '↕'}
+                      </span>
+                    </th>
+                    <th>Status</th>
+                    <th style={{ textAlign: 'center' }}>Actions</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {paginatedLeads.length === 0 ? (
+                    <tr>
+                      <td colSpan="8" style={{ textAlign: 'center', padding: '40px', color: 'var(--text-muted)' }}>
+                        No leads found matching your criteria.
+                      </td>
+                    </tr>
+                  ) : (
+                    paginatedLeads.map((lead) => (
+                      <tr key={lead.id}>
+                        <td style={{ fontWeight: '500', color: 'var(--text-muted)' }}>{lead.id}</td>
+                        <td className="lead-name-cell">{lead.name}</td>
+                        <td>{lead.email}</td>
+                        <td>{lead.phone}</td>
+                        <td>{lead.company}</td>
+                        <td>{lead.createdDate}</td>
+                        <td>
+                          <span className={`lead-status-badge status-${lead.status}`}>
+                            {lead.status === 'followup' ? 'Follow Up' : lead.status}
+                          </span>
+                        </td>
+                        <td>
+                          <div className="table-actions" style={{ justifyContent: 'center' }}>
+                            <button className="action-icon-btn" title="View details" onClick={() => openDetailsDrawer(lead)}>
+                              <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                                <path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z" />
+                                <circle cx="12" cy="12" r="3" />
+                              </svg>
+                            </button>
+
+                            <button
+                              className="action-icon-btn edit"
+                              title="Edit lead"
+                              onClick={() => openEditModal(lead)}
+                              disabled={currentUser.role !== 'admin'}
+                              style={{ opacity: currentUser.role !== 'admin' ? 0.4 : 1, cursor: currentUser.role !== 'admin' ? 'not-allowed' : 'pointer' }}
+                            >
+                              <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                                <path d="M12 20h9" />
+                                <path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z" />
+                              </svg>
+                            </button>
+
+                            <button
+                              className="action-icon-btn delete"
+                              title="Delete lead"
+                              onClick={() => openDeleteModal(lead)}
+                              disabled={currentUser.role !== 'admin'}
+                              style={{ opacity: currentUser.role !== 'admin' ? 0.4 : 1, cursor: currentUser.role !== 'admin' ? 'not-allowed' : 'pointer' }}
+                            >
+                              <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                                <path d="M3 6h18" />
+                                <path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6" />
+                                <path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2" />
+                              </svg>
+                            </button>
+                          </div>
+                        </td>
+                      </tr>
+                    ))
+                  )}
+                </tbody>
+              </table>
+
+              <div className="pagination-container">
+                <span className="pagination-info">
+                  Showing page <strong>{currentPage}</strong> of <strong>{totalPages}</strong> (Total {processedLeads.length} leads)
+                </span>
+                <div className="pagination-buttons">
+                  <button
+                    className="pagination-btn"
+                    onClick={() => handlePageChange(currentPage - 1)}
+                    disabled={currentPage === 1}
+                  >
+                    Previous
+                  </button>
+                  {[...Array(totalPages)].map((_, i) => (
+                    <button
+                      key={i}
+                      className={`pagination-btn ${currentPage === i + 1 ? 'active' : ''}`}
+                      style={{
+                        backgroundColor: currentPage === i + 1 ? 'var(--color-primary)' : 'var(--bg-secondary)',
+                        color: currentPage === i + 1 ? 'white' : 'var(--text-primary)',
+                        borderColor: currentPage === i + 1 ? 'var(--color-primary)' : 'var(--border-color)'
+                      }}
+                      onClick={() => handlePageChange(i + 1)}
+                    >
+                      {i + 1}
+                    </button>
+                  ))}
+                  <button
+                    className="pagination-btn"
+                    onClick={() => handlePageChange(currentPage + 1)}
+                    disabled={currentPage === totalPages}
+                  >
+                    Next
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {activeModal === 'details' && selectedLead && (
+            <div className="drawer-overlay" onClick={() => setActiveModal(null)}>
+              <div className="drawer-panel" onClick={(e) => e.stopPropagation()}>
+                <div className="drawer-header">
+                  <h3 className="drawer-title">Lead Information</h3>
+                  <button className="drawer-close-btn" onClick={() => setActiveModal(null)}>
+                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                      <line x1="18" x2="6" y1="6" y2="18" />
+                      <line x1="6" x2="18" y1="6" y2="18" />
+                    </svg>
+                  </button>
+                </div>
+
+                <div className="drawer-body">
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '16px', background: 'rgba(79, 70, 229, 0.03)', padding: '16px', borderRadius: '12px', border: '1px solid var(--border-color)' }}>
+                    <div className="user-avatar" style={{ width: '48px', height: '48px', fontSize: '18px' }}>
+                      {selectedLead.name.charAt(0)}
+                    </div>
+                    <div>
+                      <h4 style={{ fontSize: '16px', fontWeight: '700' }}>{selectedLead.name}</h4>
+                      <span className={`lead-status-badge status-${selectedLead.status}`} style={{ marginTop: '4px' }}>
+                        {selectedLead.status}
+                      </span>
+                    </div>
+                  </div>
+
+                  <div>
+                    <h4 className="drawer-section-title">Contact & Company</h4>
+                    <div className="info-grid">
+                      <div className="info-item">
+                        <span className="info-label">Email Address</span>
+                        <span className="info-value" style={{ wordBreak: 'break-all' }}>{selectedLead.email}</span>
+                      </div>
+                      <div className="info-item">
+                        <span className="info-label">Phone Number</span>
+                        <span className="info-value">{selectedLead.phone}</span>
+                      </div>
+                      <div className="info-item">
+                        <span className="info-label">Company Name</span>
+                        <span className="info-value">{selectedLead.company}</span>
+                      </div>
+                      <div className="info-item">
+                        <span className="info-label">Lead Registered</span>
+                        <span className="info-value">{selectedLead.createdDate}</span>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div>
+                    <h4 className="drawer-section-title">Current Summary Notes</h4>
+                    <div style={{ background: 'var(--bg-primary)', padding: '14px', borderRadius: '8px', border: '1px solid var(--border-color)', fontSize: '13px', lineHeight: '1.5', fontStyle: 'italic', color: 'var(--text-secondary)' }}>
+                      "{selectedLead.notes || 'No overview notes written for this lead.'}"
+                    </div>
+                  </div>
+
+                  <div>
+                    <h4 className="drawer-section-title">Status Transition Timeline</h4>
+                    <div className="timeline-list">
+                      {selectedLead.history && selectedLead.history.map((hist, idx) => (
+                        <div className="timeline-item" key={idx}>
+                          <span className={`timeline-dot ${idx === 0 ? 'active' : ''}`}></span>
+                          <div className="timeline-header">
+                            <span className="timeline-title" style={{ textTransform: 'capitalize' }}>
+                              Status changed to <span className={`lead-status-badge status-${hist.status}`} style={{ padding: '1px 5px', fontSize: '9px' }}>{hist.status}</span>
+                            </span>
+                            <span className="timeline-time">{hist.date}</span>
+                          </div>
+                          <p className="timeline-desc">"{hist.note || 'No transaction commentary.'}"</p>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+
+                  <div style={{ marginTop: 'auto', borderTop: '1px solid var(--border-color)', paddingTop: '16px', fontSize: '11px', color: 'var(--text-muted)', display: 'flex', justifyContent: 'space-between' }}>
+                    <span>Lead ID: {selectedLead.id}</span>
+                    <span>Last Updated: {selectedLead.lastUpdated || 'Never'}</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {activeModal === 'add' && (
+            <div className="modal-overlay" onClick={() => setActiveModal(null)}>
+              <div className="modal-box" onClick={(e) => e.stopPropagation()}>
+                <div className="modal-header">
+                  <h3 className="modal-title">Create Sales Lead</h3>
+                  <button className="modal-close-btn" onClick={() => setActiveModal(null)}>
+                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                      <line x1="18" x2="6" y1="6" y2="18" />
+                      <line x1="6" x2="18" y1="6" y2="18" />
+                    </svg>
+                  </button>
+                </div>
+
+                <form onSubmit={handleAddSubmit}>
+                  <div className="modal-body">
+                    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: '16px' }}>
+                      <div className="form-group">
+                        <label className="form-label">Full Name *</label>
+                        <input
+                          type="text"
+                          className="form-control"
+                          style={{ paddingLeft: '14px' }}
+                          placeholder="Jane Doe"
+                          value={formValues.name}
+                          onChange={(e) => setFormValues({ ...formValues, name: e.target.value })}
+                        />
+                        {formErrors.name && <span style={{ color: '#ef4444', fontSize: '11px' }}>{formErrors.name}</span>}
+                      </div>
+
+                      <div className="form-group">
+                        <label className="form-label">Email Address *</label>
+                        <input
+                          type="text"
+                          className="form-control"
+                          style={{ paddingLeft: '14px' }}
+                          placeholder="jane.doe@company.com"
+                          value={formValues.email}
+                          onChange={(e) => setFormValues({ ...formValues, email: e.target.value })}
+                        />
+                        {formErrors.email && <span style={{ color: '#ef4444', fontSize: '11px' }}>{formErrors.email}</span>}
+                      </div>
+
+                      <div className="form-group">
+                        <label className="form-label">Phone Number *</label>
+                        <input
+                          type="text"
+                          className="form-control"
+                          style={{ paddingLeft: '14px' }}
+                          placeholder="+1 (555) 123-4567"
+                          value={formValues.phone}
+                          onChange={(e) => setFormValues({ ...formValues, phone: e.target.value })}
+                        />
+                        {formErrors.phone && <span style={{ color: '#ef4444', fontSize: '11px' }}>{formErrors.phone}</span>}
+                      </div>
+
+                      <div className="form-group">
+                        <label className="form-label">Company Name *</label>
+                        <input
+                          type="text"
+                          className="form-control"
+                          style={{ paddingLeft: '14px' }}
+                          placeholder="Acme Corp"
+                          value={formValues.company}
+                          onChange={(e) => setFormValues({ ...formValues, company: e.target.value })}
+                        />
+                        {formErrors.company && <span style={{ color: '#ef4444', fontSize: '11px' }}>{formErrors.company}</span>}
+                      </div>
+                    </div>
+
+                    <div className="form-group">
+                      <label className="form-label">Lead Status</label>
+                      <select
+                        className="form-control form-control-select"
+                        value={formValues.status}
+                        onChange={(e) => setFormValues({ ...formValues, status: e.target.value })}
+                      >
+                        <option value="new">New</option>
+                        <option value="contacted">Contacted</option>
+                        <option value="followup">Follow Up</option>
+                        <option value="qualified">Qualified</option>
+                        <option value="converted">Converted</option>
+                        <option value="lost">Lost</option>
+                      </select>
+                    </div>
+
+                    <div className="form-group" style={{ marginBottom: '0' }}>
+                      <label className="form-label">Activity Notes</label>
+                      <textarea
+                        className="form-control"
+                        style={{ paddingLeft: '14px', height: '90px', resize: 'none' }}
+                        placeholder="Enter introductory context, logs, or status remarks here..."
+                        value={formValues.notes}
+                        onChange={(e) => setFormValues({ ...formValues, notes: e.target.value })}
+                      ></textarea>
+                    </div>
+                  </div>
+
+                  <div className="modal-footer">
+                    <button type="button" className="btn-secondary" onClick={handleResetForm}>Reset Fields</button>
+                    <button type="button" className="btn-secondary" onClick={() => setActiveModal(null)}>Cancel</button>
+                    <button type="submit" className="btn-primary" style={{ width: 'auto' }}>Create Lead</button>
+                  </div>
+                </form>
+              </div>
+            </div>
+          )}
+
+          {activeModal === 'edit' && selectedLead && (
+            <div className="modal-overlay" onClick={() => setActiveModal(null)}>
+              <div className="modal-box" onClick={(e) => e.stopPropagation()}>
+                <div className="modal-header">
+                  <h3 className="modal-title">Edit Lead: {selectedLead.id}</h3>
+                  <button className="modal-close-btn" onClick={() => setActiveModal(null)}>
+                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                      <line x1="18" x2="6" y1="6" y2="18" />
+                      <line x1="6" x2="18" y1="6" y2="18" />
+                    </svg>
+                  </button>
+                </div>
+
+                <form onSubmit={handleEditSubmit}>
+                  <div className="modal-body">
+                    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: '16px' }}>
+                      <div className="form-group">
+                        <label className="form-label">Full Name *</label>
+                        <input
+                          type="text"
+                          className="form-control"
+                          style={{ paddingLeft: '14px' }}
+                          value={formValues.name}
+                          onChange={(e) => setFormValues({ ...formValues, name: e.target.value })}
+                        />
+                        {formErrors.name && <span style={{ color: '#ef4444', fontSize: '11px' }}>{formErrors.name}</span>}
+                      </div>
+
+                      <div className="form-group">
+                        <label className="form-label">Email Address *</label>
+                        <input
+                          type="text"
+                          className="form-control"
+                          style={{ paddingLeft: '14px' }}
+                          value={formValues.email}
+                          onChange={(e) => setFormValues({ ...formValues, email: e.target.value })}
+                        />
+                        {formErrors.email && <span style={{ color: '#ef4444', fontSize: '11px' }}>{formErrors.email}</span>}
+                      </div>
+
+                      <div className="form-group">
+                        <label className="form-label">Phone Number *</label>
+                        <input
+                          type="text"
+                          className="form-control"
+                          style={{ paddingLeft: '14px' }}
+                          value={formValues.phone}
+                          onChange={(e) => setFormValues({ ...formValues, phone: e.target.value })}
+                        />
+                        {formErrors.phone && <span style={{ color: '#ef4444', fontSize: '11px' }}>{formErrors.phone}</span>}
+                      </div>
+
+                      <div className="form-group">
+                        <label className="form-label">Company Name *</label>
+                        <input
+                          type="text"
+                          className="form-control"
+                          style={{ paddingLeft: '14px' }}
+                          value={formValues.company}
+                          onChange={(e) => setFormValues({ ...formValues, company: e.target.value })}
+                        />
+                        {formErrors.company && <span style={{ color: '#ef4444', fontSize: '11px' }}>{formErrors.company}</span>}
+                      </div>
+                    </div>
+
+                    <div className="form-group">
+                      <label className="form-label">Lead Status</label>
+                      <select
+                        className="form-control form-control-select"
+                        value={formValues.status}
+                        onChange={(e) => setFormValues({ ...formValues, status: e.target.value })}
+                      >
+                        <option value="new">New</option>
+                        <option value="contacted">Contacted</option>
+                        <option value="followup">Follow Up</option>
+                        <option value="qualified">Qualified</option>
+                        <option value="converted">Converted</option>
+                        <option value="lost">Lost</option>
+                      </select>
+                    </div>
+
+                    <div className="form-group" style={{ marginBottom: '0' }}>
+                      <label className="form-label">Activity Log Notes (Adding notes appends timeline)</label>
+                      <textarea
+                        className="form-control"
+                        style={{ paddingLeft: '14px', height: '90px', resize: 'none' }}
+                        placeholder="Provide details about this status shift or general progress update..."
+                        value={formValues.notes}
+                        onChange={(e) => setFormValues({ ...formValues, notes: e.target.value })}
+                      ></textarea>
+                    </div>
+                  </div>
+
+                  <div className="modal-footer">
+                    <button type="button" className="btn-secondary" onClick={() => setActiveModal(null)}>Cancel</button>
+                    <button type="submit" className="btn-primary" style={{ width: 'auto' }}>Save Changes</button>
+                  </div>
+                </form>
+              </div>
+            </div>
+          )}
+
+          {activeModal === 'delete' && selectedLead && (
+            <div className="modal-overlay" onClick={() => setActiveModal(null)}>
+              <div className="modal-box small" onClick={(e) => e.stopPropagation()}>
+                <div className="modal-header">
+                  <h3 className="modal-title" style={{ color: 'var(--color-danger)' }}>Delete Confirmation</h3>
+                  <button className="modal-close-btn" onClick={() => setActiveModal(null)}>
+                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                      <line x1="18" x2="6" y1="6" y2="18" />
+                      <line x1="6" x2="18" y1="6" y2="18" />
+                    </svg>
+                  </button>
+                </div>
+
+                <div className="modal-body" style={{ display: 'flex', gap: '14px', alignItems: 'flex-start' }}>
+                  <div style={{ color: 'var(--color-danger)', background: 'rgba(239, 68, 68, 0.1)', padding: '10px', borderRadius: '50%' }}>
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                      <path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z" />
+                      <line x1="12" x2="12" y1="9" y2="13" />
+                      <line x1="12" x2="12.01" y1="17" y2="17" />
+                    </svg>
+                  </div>
+                  <div>
+                    <p className="modal-confirm-text" style={{ fontWeight: '600', color: 'var(--text-primary)' }}>
+                      Are you sure you want to delete this lead?
+                    </p>
+                    <p style={{ fontSize: '13px', color: 'var(--text-secondary)' }}>
+                      This will permanently wipe **{selectedLead.name}** and their transaction timeline logs. This action is irreversible.
+                    </p>
+                  </div>
+                </div>
+
+                <div className="modal-footer">
+                  <button className="btn-secondary" onClick={() => setActiveModal(null)}>Cancel</button>
+                  <button className="btn-danger" onClick={handleDeleteConfirm}>Yes, Delete Record</button>
+                </div>
+              </div>
+            </div>
+          )}
+        </div>
+      );
+    }
+
+    // --- 2.6 ANALYTICS VIEW ---
+    function Analytics({ leads }) {
+      const [activeChartTab, setActiveChartTab] = useState('line');
+
+      const kpis = useMemo(() => {
+        const total = leads.length;
+        const converted = leads.filter(l => l.status === 'converted').length;
+        const qualified = leads.filter(l => l.status === 'qualified').length;
+        const lost = leads.filter(l => l.status === 'lost').length;
+
+        const conversionRate = total > 0 ? ((converted / total) * 100).toFixed(1) : "0.0";
+        const lossRate = total > 0 ? ((lost / total) * 100).toFixed(1) : "0.0";
+
+        let totalDays = 0;
+        let conversionCount = 0;
+
+        leads.forEach(lead => {
+          if (lead.status === 'converted') {
+            const newEvent = lead.history.find(h => h.status === 'new');
+            const convertEvent = lead.history.find(h => h.status === 'converted');
+            if (newEvent && convertEvent) {
+              const dateNew = new Date(newEvent.date.split(' ')[0]);
+              const dateConvert = new Date(convertEvent.date.split(' ')[0]);
+              const diffTime = Math.abs(dateConvert - dateNew);
+              const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+              totalDays += diffDays;
+              conversionCount++;
+            }
+          }
+        });
+
+        const avgSalesCycle = conversionCount > 0 ? Math.round(totalDays / conversionCount) : "N/A";
+
+        return { total, converted, qualified, conversionRate, lossRate, avgSalesCycle };
+      }, [leads]);
+
+      const monthlyStats = useMemo(() => {
+        const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun"];
+        const counts = [0, 0, 0, 0, 0, 0];
+        const conversions = [0, 0, 0, 0, 0, 0];
+
+        leads.forEach(lead => {
+          if (lead.createdDate) {
+            const m = parseInt(lead.createdDate.split('-')[1], 10) - 1;
+            if (m >= 0 && m < 6) {
+              counts[m]++;
+              if (lead.status === 'converted') {
+                conversions[m]++;
+              }
+            }
+          }
+        });
+
+        return { months, counts, conversions };
+      }, [leads]);
+
+      const growthChartData = useMemo(() => {
+        const { counts, months } = monthlyStats;
+        const maxVal = Math.max(...counts, 6);
+        const height = 160;
+        const width = 640;
+        const padL = 40;
+        const padR = 20;
+
+        const points = counts.map((c, i) => {
+          const x = padL + (i * (width - padL - padR) / (counts.length - 1));
+          const y = 190 - (c * height / maxVal);
+          return { x, y, c, month: months[i] };
+        });
+
+        let pathD = "";
+        let areaD = "";
+        if (points.length > 0) {
+          pathD = `M ${points[0].x} ${points[0].y}`;
+          areaD = `M ${points[0].x} 190 L ${points[0].x} ${points[0].y}`;
+          for (let i = 1; i < points.length; i++) {
+            pathD += ` L ${points[i].x} ${points[i].y}`;
+            areaD += ` L ${points[i].x} ${points[i].y}`;
+          }
+          areaD += ` L ${points[points.length - 1].x} 190 Z`;
+        }
+
+        return { points, pathD, areaD, maxVal };
+      }, [monthlyStats]);
+
+      const statusDistribution = useMemo(() => {
+        const categories = ['new', 'contacted', 'followup', 'qualified', 'converted', 'lost'];
+        const colors = {
+          new: '#3b82f6',
+          contacted: '#06b6d4',
+          followup: '#f59e0b',
+          qualified: '#8b5cf6',
+          converted: '#10b981',
+          lost: '#6b7280'
+        };
+
+        const total = leads.length || 1;
+        let accumulatedAngle = 0;
+        const radius = 60;
+        const circumference = 2 * Math.PI * radius;
+
+        return categories.map(cat => {
+          const val = leads.filter(l => l.status === cat).length;
+          const pct = (val / total) * 100;
+          const length = (pct / 100) * circumference;
+          const offset = circumference - accumulatedAngle;
+          accumulatedAngle += length;
+          return {
+            category: cat,
+            count: val,
+            percentage: pct.toFixed(1),
+            strokeColor: colors[cat],
+            strokeDash: `${length} ${circumference - length}`,
+            strokeOffset: offset
+          };
+        });
+      }, [leads]);
+
+      return (
+        <div className="app-panel">
+          <div className="panel-header">
+            <div>
+              <h1 className="panel-title">Performance Analytics</h1>
+              <p className="panel-subtitle">Analyze key growth charts and conversion ratios in real time.</p>
+            </div>
+          </div>
+
+          <div className="stats-grid">
+            <div className="glass-card stat-card" style={{ borderLeft: '4px solid var(--color-success)' }}>
+              <div className="stat-info">
+                <span className="stat-label">Lead Conversion Rate</span>
+                <span className="stat-value" style={{ color: 'var(--color-success)' }}>{kpis.conversionRate}%</span>
+                <span style={{ fontSize: '12px', color: 'var(--text-secondary)' }}>Converted vs. Total Leads</span>
+              </div>
+              <div className="stat-icon-box" style={{ background: 'var(--color-success-bg)', color: 'var(--color-success)' }}>
+                <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+                </svg>
+              </div>
+            </div>
+
+            <div className="glass-card stat-card" style={{ borderLeft: '4px solid var(--color-primary)' }}>
+              <div className="stat-info">
+                <span className="stat-label">Sales Cycle Average</span>
+                <span className="stat-value" style={{ color: 'var(--color-primary)' }}>
+                  {kpis.avgSalesCycle} {kpis.avgSalesCycle !== 'N/A' ? 'Days' : ''}
+                </span>
+                <span style={{ fontSize: '12px', color: 'var(--text-secondary)' }}>New state to Converted state</span>
+              </div>
+              <div className="stat-icon-box" style={{ background: 'rgba(79, 70, 229, 0.12)', color: 'var(--color-primary)' }}>
+                <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                  <circle cx="12" cy="12" r="10" />
+                  <polyline points="12 6 12 12 16 14" />
+                </svg>
+              </div>
+            </div>
+
+            <div className="glass-card stat-card" style={{ borderLeft: '4px solid var(--color-qualified)' }}>
+              <div className="stat-info">
+                <span className="stat-label">Sales Qualified Leads</span>
+                <span className="stat-value" style={{ color: 'var(--color-qualified)' }}>{kpis.qualified}</span>
+                <span style={{ fontSize: '12px', color: 'var(--text-secondary)' }}>Awaiting procurement reviews</span>
+              </div>
+              <div className="stat-icon-box" style={{ background: 'var(--color-info-bg)', color: 'var(--color-qualified)' }}>
+                <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" />
+                  <polyline points="22 4 12 14.01 9 11.01" />
+                </svg>
+              </div>
+            </div>
+
+            <div className="glass-card stat-card" style={{ borderLeft: '4px solid var(--color-danger)' }}>
+              <div className="stat-info">
+                <span className="stat-label">Lead Loss Rate</span>
+                <span className="stat-value" style={{ color: 'var(--color-danger)' }}>{kpis.lossRate}%</span>
+                <span style={{ fontSize: '12px', color: 'var(--text-secondary)' }}>Archived or lost cases</span>
+              </div>
+              <div className="stat-icon-box" style={{ background: 'var(--color-danger-bg)', color: 'var(--color-danger)' }}>
+                <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                  <circle cx="12" cy="12" r="10" />
+                  <line x1="15" x2="9" y1="9" y2="15" />
+                  <line x1="9" x2="15" y1="9" y2="15" />
+                </svg>
+              </div>
+            </div>
+          </div>
+
+          <div className="dashboard-grid" style={{ gridTemplateColumns: '2fr 1fr' }}>
+            <div className="glass-card chart-container">
+              <div className="chart-header">
+                <h3 className="chart-title">Lead Growth Analysis</h3>
+                <div style={{ display: 'flex', gap: '8px' }}>
+                  <button
+                    className={`pagination-btn ${activeChartTab === 'line' ? 'active' : ''}`}
+                    style={{
+                      backgroundColor: activeChartTab === 'line' ? 'var(--color-primary)' : 'var(--bg-secondary)',
+                      color: activeChartTab === 'line' ? 'white' : 'var(--text-primary)'
+                    }}
+                    onClick={() => setActiveChartTab('line')}
+                  >
+                    Line Area Chart
+                  </button>
+                  <button
+                    className={`pagination-btn ${activeChartTab === 'bar' ? 'active' : ''}`}
+                    style={{
+                      backgroundColor: activeChartTab === 'bar' ? 'var(--color-primary)' : 'var(--bg-secondary)',
+                      color: activeChartTab === 'bar' ? 'white' : 'var(--text-primary)'
+                    }}
+                    onClick={() => setActiveChartTab('bar')}
+                  >
+                    Bar Chart
+                  </button>
+                </div>
+              </div>
+
+              {activeChartTab === 'line' ? (
+                <svg viewBox="0 0 660 210" width="100%" height="240">
+                  <defs>
+                    <linearGradient id="largeAreaGrad" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0%" stopColor="var(--color-primary)" stopOpacity="0.25" />
+                      <stop offset="100%" stopColor="var(--color-primary)" stopOpacity="0" />
+                    </linearGradient>
+                  </defs>
+
+                  {[0, 1, 2, 3, 4].map((grid, idx) => {
+                    const y = 30 + (idx * 40);
+                    const val = Math.round(growthChartData.maxVal - (idx * growthChartData.maxVal / 4));
+                    return (
+                      <g key={idx}>
+                        <line x1="40" y1={y} x2="640" y2={y} className="chart-grid-line" />
+                        <text x="25" y={y + 4} textAnchor="end" style={{ fontSize: '10px', fill: 'var(--text-muted)' }}>{val}</text>
+                      </g>
+                    );
+                  })}
+
+                  <path d={growthChartData.areaD} fill="url(#largeAreaGrad)" />
+                  <path d={growthChartData.pathD} className="chart-line" />
+
+                  {growthChartData.points.map((pt, idx) => (
+                    <g key={idx}>
+                      <circle cx={pt.x} cy={pt.y} r="5" fill="var(--bg-secondary)" stroke="var(--color-primary)" strokeWidth="3" />
+                      <text x={pt.x} y={pt.y - 12} className="chart-label-text" style={{ fontWeight: '600', fill: 'var(--text-primary)' }}>{pt.c}</text>
+                      <text x={pt.x} y="205" className="chart-label-text" style={{ fontSize: '11px' }}>{pt.month}</text>
+                    </g>
+                  ))}
+
+                  <line x1="40" y1="190" x2="640" y2="190" stroke="var(--border-color)" strokeWidth="1" />
+                </svg>
+              ) : (
+                <svg viewBox="0 0 660 210" width="100%" height="240">
+                  {[0, 1, 2, 3, 4].map((grid, idx) => {
+                    const y = 30 + (idx * 40);
+                    const val = Math.round(growthChartData.maxVal - (idx * growthChartData.maxVal / 4));
+                    return (
+                      <g key={idx}>
+                        <line x1="40" y1={y} x2="640" y2={y} className="chart-grid-line" />
+                        <text x="25" y={y + 4} textAnchor="end" style={{ fontSize: '10px', fill: 'var(--text-muted)' }}>{val}</text>
+                      </g>
+                    );
+                  })}
+
+                  {growthChartData.points.map((pt, idx) => {
+                    const barWidth = 32;
+                    const barHeight = 190 - pt.y;
+                    return (
+                      <g key={idx}>
+                        <rect
+                          x={pt.x - barWidth / 2}
+                          y={pt.y}
+                          width={barWidth}
+                          height={barHeight}
+                          rx="4"
+                          fill="var(--color-primary)"
+                          style={{ opacity: 0.85, transition: 'all 0.3s ease' }}
+                        />
+                        <text x={pt.x} y={pt.y - 8} className="chart-label-text" style={{ fontWeight: '600', fill: 'var(--text-primary)' }}>{pt.c}</text>
+                        <text x={pt.x} y="205" className="chart-label-text" style={{ fontSize: '11px' }}>{pt.month}</text>
+                      </g>
+                    );
+                  })}
+
+                  <line x1="40" y1="190" x2="640" y2="190" stroke="var(--border-color)" strokeWidth="1" />
+                </svg>
+              )}
+            </div>
+
+            <div className="glass-card chart-container" style={{ display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
+              <div>
+                <h3 className="chart-title" style={{ marginBottom: '20px' }}>Lead Status Distribution</h3>
+
+                <div style={{ display: 'flex', justifyContent: 'center', marginBottom: '24px' }}>
+                  <svg width="150" height="150" viewBox="0 0 150 150">
+                    <circle cx="75" cy="75" r="60" fill="transparent" stroke="var(--border-color)" strokeWidth="12" />
+                    {statusDistribution.map((seg, idx) => (
+                      <circle
+                        key={idx}
+                        cx="75"
+                        cy="75"
+                        r="60"
+                        fill="transparent"
+                        className="chart-donut-segment"
+                        stroke={seg.strokeColor}
+                        strokeDasharray={seg.strokeDash}
+                        strokeDashoffset={seg.strokeOffset}
+                        transform="rotate(-90 75 75)"
+                      />
+                    ))}
+                    <text x="75" y="72" textAnchor="middle" style={{ fontSize: '18px', fontWeight: '800', fill: 'var(--text-primary)' }}>
+                      {leads.length}
+                    </text>
+                    <text x="75" y="88" textAnchor="middle" style={{ fontSize: '10px', fill: 'var(--text-muted)', textTransform: 'uppercase' }}>
+                      Active Leads
+                    </text>
+                  </svg>
+                </div>
+              </div>
+
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+                {statusDistribution.map((seg, idx) => (
+                  <div key={idx} style={{ display: 'flex', alignItems: 'center', justifySpace: 'between', fontSize: '12px' }}>
+                    <span style={{ display: 'inline-block', width: '10px', height: '10px', borderRadius: '50%', backgroundColor: seg.strokeColor, marginRight: '8px' }}></span>
+                    <span style={{ textTransform: 'capitalize', flexGrow: 1, color: 'var(--text-secondary)' }}>
+                      {seg.category === 'followup' ? 'Follow Up' : seg.category}
+                    </span>
+                    <span style={{ fontWeight: '600', color: 'var(--text-primary)' }}>{seg.count} ({seg.percentage}%)</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+        </div>
+      );
+    }
+
+    // --- 2.7 REPORTS VIEW ---
+    function Reports({ leads, addToast }) {
+      const monthlyReport = useMemo(() => {
+        const months = ["January", "February", "March", "April", "May", "June"];
+        const records = months.map((m, idx) => ({
+          month: m,
+          monthNum: idx + 1,
+          added: 0,
+          converted: 0,
+          lost: 0
+        }));
+
+        leads.forEach(lead => {
+          if (lead.createdDate) {
+            const m = parseInt(lead.createdDate.split('-')[1], 10) - 1;
+            if (m >= 0 && m < 6) {
+              records[m].added++;
+              if (lead.status === 'converted') {
+                records[m].converted++;
+              } else if (lead.status === 'lost') {
+                records[m].lost++;
+              }
+            }
+          }
+        });
+
+        return records;
+      }, [leads]);
+
+      const companyReport = useMemo(() => {
+        const companyStats = {};
+        leads.forEach(lead => {
+          if (!companyStats[lead.company]) {
+            companyStats[lead.company] = { total: 0, converted: 0, lost: 0 };
+          }
+          companyStats[lead.company].total++;
+          if (lead.status === 'converted') {
+            companyStats[lead.company].converted++;
+          } else if (lead.status === 'lost') {
+            companyStats[lead.company].lost++;
+          }
+        });
+
+        return Object.keys(companyStats).map(name => {
+          const stats = companyStats[name];
+          const rate = ((stats.converted / stats.total) * 100).toFixed(0);
+          return {
+            companyName: name,
+            totalLeads: stats.total,
+            converted: stats.converted,
+            lost: stats.lost,
+            rate: `${rate}%`
+          };
+        }).sort((a, b) => b.totalLeads - a.totalLeads).slice(0, 8);
+      }, [leads]);
+
+      const exportToCSV = () => {
+        try {
+          const headers = ["Lead ID", "Full Name", "Email Address", "Phone Number", "Company Name", "Status", "Notes", "Created Date", "Last Updated"];
+          const rows = leads.map(lead => [
+            lead.id,
+            `"${lead.name.replace(/"/g, '""')}"`,
+            lead.email,
+            lead.phone,
+            `"${lead.company.replace(/"/g, '""')}"`,
+            lead.status,
+            `"${(lead.notes || '').replace(/"/g, '""').replace(/\n/g, ' ')}"`,
+            lead.createdDate,
+            lead.lastUpdated || ''
+          ]);
+
+          const csvContent = "data:text/csv;charset=utf-8,"
+            + [headers.join(","), ...rows.map(e => e.join(","))].join("\n");
+
+          const encodedUri = encodeURI(csvContent);
+          const link = document.createElement("a");
+          link.setAttribute("href", encodedUri);
+          link.setAttribute("download", `leadflow_crm_export_${new Date().toISOString().split('T')[0]}.csv`);
+          document.body.appendChild(link);
+          link.click();
+          document.body.removeChild(link);
+
+          addToast("CSV Export downloaded successfully!", "success");
+        } catch (e) {
+          addToast("Failed to compile CSV file.", "error");
+        }
+      };
+
+      const exportToExcel = () => {
+        try {
+          const headers = ["Lead ID", "Full Name", "Email Address", "Phone Number", "Company Name", "Status", "Notes", "Created Date", "Last Updated"];
+          const rows = leads.map(lead => [
+            lead.id,
+            lead.name,
+            lead.email,
+            lead.phone,
+            lead.company,
+            lead.status,
+            (lead.notes || '').replace(/\n/g, ' '),
+            lead.createdDate,
+            lead.lastUpdated || ''
+          ]);
+
+          const tsvContent = "data:application/vnd.ms-excel;charset=utf-8,"
+            + [headers.join("\t"), ...rows.map(e => e.join("\t"))].join("\n");
+
+          const encodedUri = encodeURI(tsvContent);
+          const link = document.createElement("a");
+          link.setAttribute("href", encodedUri);
+          link.setAttribute("download", `leadflow_crm_export_${new Date().toISOString().split('T')[0]}.xls`);
+          document.body.appendChild(link);
+          link.click();
+          document.body.removeChild(link);
+
+          addToast("Excel XLS Export completed!", "success");
+        } catch (e) {
+          addToast("Failed to compile XLS file.", "error");
+        }
+      };
+
+      return (
+        <div className="app-panel">
+          <div className="panel-header">
+            <div>
+              <h1 className="panel-title">Summary Reports</h1>
+              <p className="panel-subtitle">Generate tabular business reports and export raw lead files.</p>
+            </div>
+            <div className="action-buttons">
+              <button className="btn-secondary" onClick={exportToCSV} style={{ borderColor: 'var(--color-primary)', color: 'var(--color-primary)' }}>
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{ marginRight: '6px' }}>
+                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                  <polyline points="7 10 12 15 17 10" />
+                  <line x1="12" x2="12" y1="15" y2="3" />
+                </svg>
+                <span>Export to CSV</span>
+              </button>
+
+              <button className="btn-primary" onClick={exportToExcel}>
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{ marginRight: '6px' }}>
+                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                  <polyline points="7 10 12 15 17 10" />
+                  <line x1="12" x2="12" y1="15" y2="3" />
+                </svg>
+                <span>Export to Excel</span>
+              </button>
+            </div>
+          </div>
+
+          <div className="reports-grid">
+            <div className="glass-panel report-summary-box" style={{ gridColumn: 'span 2' }}>
+              <h3 className="report-summary-title">Monthly Acquisition Performance</h3>
+              <div style={{ overflowX: 'auto' }}>
+                <table className="leads-table" style={{ width: '100%' }}>
+                  <thead>
+                    <tr>
+                      <th>Month</th>
+                      <th>Leads Acquired</th>
+                      <th>Leads Converted</th>
+                      <th>Leads Lost</th>
+                      <th>Conversions / Losses Ratio</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {monthlyReport.map((row, idx) => {
+                      const ratio = row.lost > 0 ? (row.converted / row.lost).toFixed(1) : row.converted;
+                      return (
+                        <tr key={idx}>
+                          <td style={{ fontWeight: '600', color: 'var(--text-primary)' }}>{row.month}</td>
+                          <td>{row.added}</td>
+                          <td style={{ color: 'var(--color-success)', fontWeight: '500' }}>{row.converted}</td>
+                          <td style={{ color: 'var(--color-danger)', fontWeight: '500' }}>{row.lost}</td>
+                          <td>
+                            {row.converted} : {row.lost} (Ratio: {ratio}x)
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <div className="glass-panel report-summary-box" style={{ gridColumn: 'span 2' }}>
+              <h3 className="report-summary-title">Lead Yield by Account Company (Top 8 Accounts)</h3>
+              <div style={{ overflowX: 'auto' }}>
+                <table className="leads-table" style={{ width: '100%' }}>
+                  <thead>
+                    <tr>
+                      <th>Company Name</th>
+                      <th>Total Leads Registered</th>
+                      <th>Converted Deals</th>
+                      <th>Lost Deals</th>
+                      <th>Yield Rate</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {companyReport.map((row, idx) => (
+                      <tr key={idx}>
+                        <td className="lead-name-cell">{row.companyName}</td>
+                        <td>{row.totalLeads}</td>
+                        <td style={{ color: 'var(--color-success)' }}>{row.converted}</td>
+                        <td style={{ color: 'var(--color-danger)' }}>{row.lost}</td>
+                        <td style={{ fontWeight: '700', color: 'var(--text-primary)' }}>{row.rate}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+      );
+    }
+
+    // --- 2.8 SETTINGS PREFERENCES PANEL ---
+    function Settings({ currentUser, onUpdateProfile, theme, onThemeToggle, addToast, leads = [], onUpdateLeads }) {
+      const [activeSubTab, setActiveSubTab] = useState('profile');
+      const [name, setName] = useState(currentUser.name);
+      const [email, setEmail] = useState(currentUser.email);
+      const [avatar, setAvatar] = useState(currentUser.avatarSeed || 'A');
+
+      const [oldPassword, setOldPassword] = useState('');
+      const [newPassword, setNewPassword] = useState('');
+      const [confirmPassword, setConfirmPassword] = useState('');
+
+      const [notifyAdd, setNotifyAdd] = useState(true);
+      const [notifyEdit, setNotifyEdit] = useState(true);
+      const [notifyDelete, setNotifyDelete] = useState(true);
+
+      const avatars = ['A', 'B', 'C', 'D', 'E', 'F'];
+
+      const handleProfileSave = (e) => {
+        e.preventDefault();
+        if (!name.trim() || !email.trim()) {
+          addToast('Profile name and email cannot be empty.', 'error');
+          return;
+        }
+        onUpdateProfile({ name, email, avatarSeed: avatar });
+        addToast('Profile details updated successfully!', 'success');
+      };
+
+      const handleSecuritySave = (e) => {
+        e.preventDefault();
+        if (!oldPassword || !newPassword || !confirmPassword) {
+          addToast('Please fill in all password fields.', 'error');
+          return;
+        }
+        if (newPassword !== confirmPassword) {
+          addToast('New passwords do not match.', 'error');
+          return;
+        }
+        if (oldPassword !== 'password123') {
+          addToast('Current password verified incorrectly.', 'error');
+          return;
+        }
+
+        setOldPassword('');
+        setNewPassword('');
+        setConfirmPassword('');
+        addToast('Security password updated! (Demo mock updates)', 'success');
+      };
+
+      const handlePreferencesSave = (e) => {
+        e.preventDefault();
+        addToast('Notification preferences updated!', 'success');
+      };
+
+      return (
+        <div className="app-panel">
+          <div className="panel-header">
+            <div>
+              <h1 className="panel-title">System Settings</h1>
+              <p className="panel-subtitle">Manage CRM themes, account profiles, and notifications.</p>
+            </div>
+          </div>
+
+          <div className="settings-layout">
+            <div className="glass-panel settings-nav" style={{ padding: '16px' }}>
+              <button
+                className={`settings-nav-btn ${activeSubTab === 'profile' ? 'active' : ''}`}
+                onClick={() => setActiveSubTab('profile')}
+              >
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2" />
+                  <circle cx="12" cy="7" r="4" />
+                </svg>
+                <span>My Account Profile</span>
+              </button>
+
+              <button
+                className={`settings-nav-btn ${activeSubTab === 'security' ? 'active' : ''}`}
+                onClick={() => setActiveSubTab('security')}
+              >
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                  <rect width="18" height="11" x="3" y="11" rx="2" ry="2" />
+                  <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+                </svg>
+                <span>Security & Credentials</span>
+              </button>
+
+              <button
+                className={`settings-nav-btn ${activeSubTab === 'preferences' ? 'active' : ''}`}
+                onClick={() => setActiveSubTab('preferences')}
+              >
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.1a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z" />
+                  <circle cx="12" cy="12" r="3" />
+                </svg>
+                <span>App Preferences</span>
+              </button>
+            </div>
+
+            <div className="glass-panel settings-card">
+              {activeSubTab === 'profile' && (
+                <form onSubmit={handleProfileSave}>
+                  <h3 className="settings-section-title">Edit Profile Information</h3>
+
+                  <div className="avatar-selector">
+                    <div className="avatar-preview-box">
+                      {avatar}
+                    </div>
+                    <div>
+                      <span className="form-label" style={{ marginBottom: '6px' }}>Select Avatar Letter</span>
+                      <div className="avatar-options">
+                        {avatars.map((av) => (
+                          <button
+                            key={av}
+                            type="button"
+                            className={`avatar-opt-btn ${avatar === av ? 'active' : ''}`}
+                            style={{ background: 'var(--accent-gradient)', color: 'white', fontWeight: 'bold' }}
+                            onClick={() => setAvatar(av)}
+                          >
+                            {av}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="form-group">
+                    <label className="form-label">Full Account Name</label>
+                    <input
+                      type="text"
+                      className="form-control"
+                      style={{ paddingLeft: '14px' }}
+                      value={name}
+                      onChange={(e) => setName(e.target.value)}
+                    />
+                  </div>
+
+                  <div className="form-group" style={{ marginBottom: '24px' }}>
+                    <label className="form-label">Email Address</label>
+                    <input
+                      type="email"
+                      className="form-control"
+                      style={{ paddingLeft: '14px' }}
+                      value={email}
+                      onChange={(e) => setEmail(e.target.value)}
+                    />
+                  </div>
+
+                  <button type="submit" className="btn-primary" style={{ width: 'auto' }}>
+                    Save Account Profile
+                  </button>
+                </form>
+              )}
+
+              {activeSubTab === 'security' && (
+                <form onSubmit={handleSecuritySave}>
+                  <h3 className="settings-section-title">Change Account Password</h3>
+
+                  <div className="form-group">
+                    <label className="form-label">Current Password</label>
+                    <input
+                      type="password"
+                      className="form-control"
+                      style={{ paddingLeft: '14px' }}
+                      placeholder="••••••••"
+                      value={oldPassword}
+                      onChange={(e) => setOldPassword(e.target.value)}
+                    />
+                  </div>
+
+                  <div className="form-group">
+                    <label className="form-label">New Password</label>
+                    <input
+                      type="password"
+                      className="form-control"
+                      style={{ paddingLeft: '14px' }}
+                      placeholder="••••••••"
+                      value={newPassword}
+                      onChange={(e) => setNewPassword(e.target.value)}
+                    />
+                  </div>
+
+                  <div className="form-group" style={{ marginBottom: '24px' }}>
+                    <label className="form-label">Confirm New Password</label>
+                    <input
+                      type="password"
+                      className="form-control"
+                      style={{ paddingLeft: '14px' }}
+                      placeholder="••••••••"
+                      value={confirmPassword}
+                      onChange={(e) => setConfirmPassword(e.target.value)}
+                    />
+                  </div>
+
+                  <button type="submit" className="btn-primary" style={{ width: 'auto' }}>
+                    Update Password
+                  </button>
+                </form>
+              )}
+
+              {activeSubTab === 'preferences' && (
+                <form onSubmit={handlePreferencesSave}>
+                  <h3 className="settings-section-title">App Preferences</h3>
+
+                  <div className="form-group" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', paddingBottom: '16px', borderBottom: '1px solid var(--border-color)', marginBottom: '16px' }}>
+                    <div>
+                      <h4 style={{ fontSize: '14px', fontWeight: '600' }}>Dark Color Scheme Mode</h4>
+                      <span style={{ fontSize: '12px', color: 'var(--text-secondary)' }}>Toggle dark background grids.</span>
+                    </div>
+                    <button
+                      type="button"
+                      className="theme-toggle-btn"
+                      onClick={onThemeToggle}
+                    >
+                      {theme === 'dark' ? (
+                        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                          <circle cx="12" cy="12" r="4" />
+                          <path d="M12 2v2" />
+                          <path d="M12 20v2" />
+                          <path d="m4.93 4.93 1.41 1.41" />
+                          <path d="m17.66 17.66 1.41 1.41" />
+                          <path d="M2 12h2" />
+                          <path d="M20 12h2" />
+                          <path d="m6.34 17.66-1.41 1.41" />
+                          <path d="m19.07 4.93-1.41 1.41" />
+                        </svg>
+                      ) : (
+                        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                          <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
+                        </svg>
+                      )}
+                    </button>
+                  </div>
+
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: '14px', marginBottom: '24px' }}>
+                    <h4 style={{ fontSize: '13px', fontWeight: '600', textTransform: 'uppercase', color: 'var(--text-muted)' }}>Toast Notifications</h4>
+
+                    <label style={{ display: 'flex', alignItems: 'center', gap: '10px', fontSize: '14px', cursor: 'pointer' }}>
+                      <input
+                        type="checkbox"
+                        checked={notifyAdd}
+                        onChange={(e) => setNotifyAdd(e.target.checked)}
+                        style={{ width: '16px', height: '16px', accentColor: 'var(--color-primary)' }}
+                      />
+                      <span>Alert on Lead Creation successes</span>
+                    </label>
+
+                    <label style={{ display: 'flex', alignItems: 'center', gap: '10px', fontSize: '14px', cursor: 'pointer' }}>
+                      <input
+                        type="checkbox"
+                        checked={notifyEdit}
+                        onChange={(e) => setNotifyEdit(e.target.checked)}
+                        style={{ width: '16px', height: '16px', accentColor: 'var(--color-primary)' }}
+                      />
+                      <span>Alert on Lead details update modifications</span>
+                    </label>
+
+                    <label style={{ display: 'flex', alignItems: 'center', gap: '10px', fontSize: '14px', cursor: 'pointer' }}>
+                      <input
+                        type="checkbox"
+                        checked={notifyDelete}
+                        onChange={(e) => setNotifyDelete(e.target.checked)}
+                        style={{ width: '16px', height: '16px', accentColor: 'var(--color-primary)' }}
+                      />
+                      <span>Alert on Lead deletion purges</span>
+                    </label>
+                  </div>
+
+                  <button type="submit" className="btn-primary" style={{ width: 'auto' }}>
+                    Save Preferences
+                  </button>
+                </form>
+              )}
+            </div>
+          </div>
+        </div>
+      );
+    }
+
+    // ==========================================
+    // 3. MAIN APPLICATION CONTAINER
+    // ==========================================
+    function App() {
+      const [currentUser, setCurrentUser] = useState(() => {
+        const savedSession = sessionStorage.getItem('leadflow_session');
+        return savedSession ? JSON.parse(savedSession) : null;
+      });
+
+      const [leads, setLeads] = useState(() => {
+        const savedLeads = localStorage.getItem('leadflow_leads');
+        if (savedLeads) {
+          return JSON.parse(savedLeads);
+        }
+        localStorage.setItem('leadflow_leads', JSON.stringify(sampleLeads));
+        return sampleLeads;
+      });
+
+      const [activeView, setActiveView] = useState('dashboard');
+      const [theme, setTheme] = useState(() => {
+        const savedTheme = localStorage.getItem('leadflow_theme');
+        return savedTheme || 'dark';
+      });
+      const [toasts, setToasts] = useState([]);
+      const [isMobileSidebarOpen, setIsMobileSidebarOpen] = useState(false);
+
+      useEffect(() => {
+        document.documentElement.setAttribute('data-theme', theme);
+        localStorage.setItem('leadflow_theme', theme);
+      }, [theme]);
+
+      const addToast = useCallback((text, type = 'info') => {
+        const id = Date.now();
+        setToasts((prev) => [...prev, { id, text, type }]);
+        setTimeout(() => {
+          setToasts((prev) => prev.filter((t) => t.id !== id));
+        }, 4500);
+      }, []);
+
+      const removeToast = (id) => {
+        setToasts((prev) => prev.filter((t) => t.id !== id));
+      };
+
+      const handleLogin = (user) => {
+        setCurrentUser(user);
+        sessionStorage.setItem('leadflow_session', JSON.stringify(user));
+      };
+
+      const handleLogout = () => {
+        setCurrentUser(null);
+        sessionStorage.removeItem('leadflow_session');
+        setActiveView('dashboard');
+      };
+
+      const handleUpdateProfile = (profileData) => {
+        const updated = { ...currentUser, ...profileData };
+        setCurrentUser(updated);
+        sessionStorage.setItem('leadflow_session', JSON.stringify(updated));
+      };
+
+      const toggleTheme = () => {
+        setTheme((prev) => (prev === 'light' ? 'dark' : 'light'));
+      };
+
+      const handleAddLead = (newLeadData) => {
+        const dateStr = new Date().toISOString().split('T')[0];
+        const timestampStr = new Date().toISOString().replace('T', ' ').substring(0, 19);
+
+        const numericIds = leads.map(l => parseInt(l.id.replace('LF-', ''), 10));
+        const nextNum = numericIds.length > 0 ? Math.max(...numericIds) + 1 : 1001;
+        const newId = `LF-${nextNum}`;
+
+        const newLead = {
+          id: newId,
+          name: newLeadData.name,
+          email: newLeadData.email,
+          phone: newLeadData.phone,
+          company: newLeadData.company,
+          status: newLeadData.status,
+          notes: newLeadData.notes,
+          createdDate: dateStr,
+          lastUpdated: timestampStr,
+          history: [
+            {
+              status: newLeadData.status,
+              date: timestampStr,
+              note: newLeadData.notes || `Lead created with status: ${newLeadData.status}`
+            }
+          ]
+        };
+
+        const updatedLeads = [newLead, ...leads];
+        setLeads(updatedLeads);
+        localStorage.setItem('leadflow_leads', JSON.stringify(updatedLeads));
+        addToast(`Lead ${newId} (${newLead.name}) created successfully!`, 'success');
+      };
+
+      const handleEditLead = (leadId, updatedData) => {
+        const timestampStr = new Date().toISOString().replace('T', ' ').substring(0, 19);
+
+        const updatedLeads = leads.map(lead => {
+          if (lead.id === leadId) {
+            const isStatusChanged = lead.status !== updatedData.status;
+            const newHistory = [...lead.history];
+
+            if (isStatusChanged) {
+              newHistory.unshift({
+                status: updatedData.status,
+                date: timestampStr,
+                note: updatedData.notes || `Status altered from ${lead.status} to ${updatedData.status}`
+              });
+            } else if (updatedData.notes && updatedData.notes.trim() !== lead.notes) {
+              newHistory.unshift({
+                status: lead.status,
+                date: timestampStr,
+                note: `Comment logged: ${updatedData.notes}`
+              });
+            }
+
+            return {
+              ...lead,
+              name: updatedData.name,
+              email: updatedData.email,
+              phone: updatedData.phone,
+              company: updatedData.company,
+              status: updatedData.status,
+              notes: updatedData.notes || lead.notes,
+              lastUpdated: timestampStr,
+              history: newHistory
+            };
+          }
+          return lead;
+        });
+
+        setLeads(updatedLeads);
+        localStorage.setItem('leadflow_leads', JSON.stringify(updatedLeads));
+        addToast(`Lead ${leadId} updated successfully.`, 'success');
+      };
+
+      const handleDeleteLead = (leadId) => {
+        const targetLead = leads.find(l => l.id === leadId);
+        const updatedLeads = leads.filter(lead => lead.id !== leadId);
+
+        setLeads(updatedLeads);
+        localStorage.setItem('leadflow_leads', JSON.stringify(updatedLeads));
+        addToast(`Lead ${leadId} (${targetLead ? targetLead.name : ''}) deleted permanently.`, 'error');
+      };
+
+      const renderActiveView = () => {
+        switch (activeView) {
+          case 'dashboard':
+            return (
+              <Dashboard
+                leads={leads}
+                onViewChange={setActiveView}
+                onAddLeadClick={() => {
+                  setActiveView('leads');
+                  setTimeout(() => {
+                    const addBtn = document.querySelector('.panel-header .btn-primary');
+                    if (addBtn) addBtn.click();
+                  }, 50);
+                }}
+              />
+            );
+          case 'leads':
+            return (
+              <Leads
+                leads={leads}
+                onAdd={handleAddLead}
+                onEdit={handleEditLead}
+                onDelete={handleDeleteLead}
+                currentUser={currentUser}
+                addToast={addToast}
+              />
+            );
+          case 'analytics':
+            return <Analytics leads={leads} />;
+          case 'reports':
+            return <Reports leads={leads} addToast={addToast} />;
+          case 'settings':
+            return (
+              <Settings
+                currentUser={currentUser}
+                onUpdateProfile={handleUpdateProfile}
+                theme={theme}
+                onThemeToggle={toggleTheme}
+                addToast={addToast}
+              />
+            );
+          default:
+            return <Dashboard leads={leads} onViewChange={setActiveView} />;
+        }
+      };
+
+      if (!currentUser) {
+        return (
+          <>
+            <Login onLogin={handleLogin} addToast={addToast} />
+            <div className="toast-container">
+              {toasts.map((toast) => (
+                <div key={toast.id} className={`toast-message ${toast.type}`}>
+                  <div className={`toast-icon-box ${toast.type}`}>
+                    {toast.type === 'success' && '✓'}
+                    {toast.type === 'error' && '✕'}
+                    {toast.type === 'warning' && '⚠'}
+                    {toast.type === 'info' && 'ℹ'}
+                  </div>
+                  <div className="toast-content">
+                    <div className="toast-text">{toast.text}</div>
+                  </div>
+                  <button className="toast-close-btn" onClick={() => removeToast(toast.id)}>×</button>
+                </div>
+              ))}
+            </div>
+          </>
+        );
+      }
+
+      return (
+        <div className="app-container">
+          <Sidebar
+            activeView={activeView}
+            onViewChange={setActiveView}
+            currentUser={currentUser}
+            onLogout={handleLogout}
+            isOpen={isMobileSidebarOpen}
+            setIsOpen={setIsMobileSidebarOpen}
+          />
+
+          <div className="app-content">
+            <Header
+              activeView={activeView}
+              theme={theme}
+              onThemeToggle={toggleTheme}
+              onMobileMenuToggle={() => setIsMobileSidebarOpen(!isMobileSidebarOpen)}
+              currentUser={currentUser}
+            />
+
+            <main style={{ flexGrow: 1, display: 'flex', flexDirection: 'column' }}>
+              {renderActiveView()}
+            </main>
+          </div>
+
+          <div className="toast-container">
+            {toasts.map((toast) => (
+              <div key={toast.id} className={`toast-message ${toast.type}`}>
+                <div className={`toast-icon-box ${toast.type}`}>
+                  {toast.type === 'success' && '✓'}
+                  {toast.type === 'error' && '✕'}
+                  {toast.type === 'warning' && '⚠'}
+                  {toast.type === 'info' && 'ℹ'}
+                </div>
+                <div className="toast-content">
+                  <div className="toast-text">{toast.text}</div>
+                </div>
+                <button className="toast-close-btn" onClick={() => removeToast(toast.id)}>×</button>
+              </div>
+            ))}
+          </div>
+        </div>
+      );
+    }
+
+    const root = ReactDOM.createRoot(document.getElementById('root'));
+    root.render(<App />);
+  </script>
+</body>
+
+</html>
